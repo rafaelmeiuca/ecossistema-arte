@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ecossistema da Registradora · Meiuca</title>
+<meta name="claude:search" content="Mapa radial do ecossistema do mercado de arte em volta de uma registradora de obras, no design system Matriz da Meiuca, em modo escuro. Órbita externa com 23 atores em 5 grupos e suas relações; órbita interna com as 14 ações que cada ator faria na registradora; teses editáveis por ação, baseadas no white paper e no deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=DM+Mono:wght@300&display=swap" rel="stylesheet">
+<style>
+/* Matriz · Meiuca — tokens alias, modo Dark */
+:root{color-scheme:dark;
+--surface-00:#0e0e0e;--surface-01:#0e0e0e;--surface-02:rgba(255,255,255,.08);--s2:#222222;--b-rest:rgba(255,255,255,.08);--b-hover:rgba(255,255,255,.24);--b-act:rgba(255,255,255,.64);--bg-hover:rgba(255,255,255,.16);--bg-act:rgba(255,255,255,.08);--icon:rgba(255,255,255,.64);--mono:Inter,system-ui,sans-serif;--tagfont:'DM Mono',ui-monospace,monospace;
+--elements-border:#3d3d3d;--elements-background-02:#232323;
+--text-heading:#ffffff;--text-paragraph:#e0e0e0;--text-description:#cccccc;--text-muted:#8f8f8f;
+--action-primary-background:#ffffff;--action-primary-on-label:#191919;
+--selected:#ffffff;--hover-outline:#52525252;--focus:#8c1bb2;
+--g-reg:#634fd5;--g-pay:#99aa33;--g-int:#eb723e;--g-att:#d36eb9;--g-gov:#95e6da;
+--radius-xs:4px;--radius-default:8px;--radius-md:16px;--radius-circular:500px;--border:1.6px;
+--level-3:0 16px 32px 0 #19191929;--ease:cubic-bezier(.16,1,.3,1);
+--margin:clamp(20px,3vw,40px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--surface-00);color:var(--text-paragraph);font:300 16px/1.6 Inter,system-ui,sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3,h4,h5,b,strong,th{font-weight:300}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+h1,h2{font-family:Inter,system-ui,sans-serif;font-weight:300;line-height:1.24;color:var(--text-heading);margin:0;text-wrap:balance}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+header{padding:16px var(--margin) 0;position:relative;z-index:5}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 0}
+.htools{display:flex;gap:6px}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{font-size:16px;line-height:1.3}
+.brand span{font-size:14px;line-height:1.32;color:var(--text-muted)}
+.right{display:flex;align-items:center;gap:12px}
+/* Tab (Matriz) */
+.tabs{display:flex;gap:4px;padding:4px;border:var(--border) solid var(--elements-border);border-radius:var(--radius-circular)}
+.tabs button{border:0;background:none;border-radius:var(--radius-circular);padding:0 16px;min-height:36px;font-size:14px;font-weight:300;line-height:1;cursor:pointer;color:var(--text-description)}
+.tabs button:hover{background:var(--hover-outline)}
+.tabs button[aria-selected=true]{background:var(--selected);color:var(--action-primary-on-label)}
+/* Button / ButtonSecondary (Matriz) */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 20px;border-radius:var(--radius-circular);border:var(--border) solid var(--action-primary-background);background:var(--action-primary-background);color:var(--action-primary-on-label);font-size:14px;font-weight:300;line-height:1;cursor:pointer}
+.btn:hover{opacity:.8}
+.btn.sec{background:transparent;color:var(--text-heading)}
+.btn.sec:hover{opacity:1;background:var(--hover-outline);border-color:transparent}
+.btn svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib{width:40px;height:40px;border-radius:50%;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--text-heading)}
+.ib:hover{background:var(--hover-outline)}
+main{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;overflow:visible}
+.stage{position:relative;overflow:visible}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#map text{font-family:Inter,system-ui,sans-serif}
+.hint{position:absolute;left:var(--margin);bottom:24px;font-size:14px;line-height:1.32;color:var(--text-muted);max-width:340px;pointer-events:none}
+.hint b{color:var(--text-paragraph);font-weight:300}
+.key{position:absolute;left:var(--margin);top:20px;display:grid;gap:6px;font-size:14px;line-height:1;color:var(--text-description)}
+.key span{display:flex;align-items:center;gap:8px}
+.key i{width:8px;height:8px;border-radius:50%}
+.node{cursor:pointer}
+.edge{cursor:pointer}
+.edge .hit{fill:none;stroke:transparent;stroke-width:14}
+.edge .v{fill:none;stroke:#ffffff;transition:stroke-opacity .45s ease,stroke-width .45s ease}
+.edge.off{pointer-events:none}
+#w{--k:.6}
+#w .orb circle{fill:rgba(255,255,255,.24);r:calc(1.2px / var(--k));pointer-events:none}
+#map.panning{cursor:grabbing}#w [tabindex]:focus:not(:focus-visible){outline:none}#map.panning *{pointer-events:none}
+#w .t-g{font-size:calc(12px / var(--k))}
+#w .t-a{font-size:calc(12px / var(--k))}
+#w .t-x{font-size:calc(12px / var(--k))}
+#w .node,#w .node *{transition:opacity .45s ease,fill .45s ease,stroke .45s ease,stroke-width .45s ease,fill-opacity .45s ease,filter .45s ease}
+#w > path,#w > circle,#w > line{transition:opacity .45s ease,fill .45s ease,stroke .45s ease,stroke-width .45s ease,fill-opacity .45s ease}
+@media (prefers-reduced-motion:reduce){#w *{transition:none!important}}
+.edge:hover .v,.edge:focus-visible .v{stroke-opacity:1;stroke-width:2.4}
+.edge:focus-visible{outline:none}
+.float{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;background:var(--s2);border:0;border-radius:999px}
+.float .grp{position:relative}
+.float.helpc{left:var(--margin);transform:none;gap:6px;background:none;padding:6px 0}
+.hwrap{position:static}
+.hb span{font:300 15px/1 Inter,system-ui,sans-serif;color:var(--icon)}
+.hcard{position:absolute;left:0;bottom:calc(100% + 12px);width:300px;padding:16px;background:var(--s2);border-radius:16px;box-shadow:0 12px 28px #00000080;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s ease,transform .32s var(--ease),visibility 0s .32s;pointer-events:none;z-index:6}
+.hwrap:hover .hcard,.hwrap:focus-within .hcard,.hwrap.open .hcard{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .32s var(--ease),visibility 0s;pointer-events:auto}
+.hcard h4{margin:0 0 8px;font:300 14px/1.3 Inter,system-ui,sans-serif;color:#fff}
+.hcard p{margin:0 0 8px;font:300 13px/1.45 Inter,system-ui,sans-serif;color:rgba(255,255,255,.64)}.hcard p:last-child{margin:0}
+.hcard kbd{font:300 11px/1 Inter,system-ui,sans-serif;padding:2px 5px;border-radius:5px;background:#ffffff14;color:#fff}
+.lg{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lg li{display:grid;grid-template-columns:16px 1fr;gap:10px;align-items:start;font:300 13px/1.4 Inter,system-ui,sans-serif;color:rgba(255,255,255,.64)}
+.lg b{font-weight:300;color:#fff;margin-right:4px}
+.lg li>i{justify-self:center;margin-top:5px}
+.lg-dot{width:8px;height:8px;border-radius:50%}
+.lg-sq{width:9px;height:9px;border-radius:2px;border:1.4px solid rgba(255,255,255,.64);box-sizing:border-box}
+.lg-ln{width:16px;height:1.4px;background:#fff;margin-top:9px!important}
+.lg-gl{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}
+.lg-g{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:14px;padding-top:0}
+.lg-g span{display:inline-flex;align-items:center;gap:6px;font:300 12px/1 Inter,system-ui,sans-serif;color:rgba(255,255,255,.64)}
+.lg-g i{width:8px;height:8px;border-radius:50%}
+.float.zoomc{left:auto;right:var(--margin);transform:none;gap:6px;background:none;padding:6px 0}
+.zpct{min-width:40px;height:36px;padding:0 4px;background:none;border:0;border-radius:999px;color:var(--icon);font:300 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+.zpct:hover{color:#fff}
+.float .grp .opts{position:absolute;bottom:calc(100% + 12px);left:50%;display:flex;align-items:center;gap:2px;padding:4px;background:var(--s2);border:0;gap:6px;padding:6px;border-radius:999px;box-shadow:0 12px 28px #00000080;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,6px) scale(.97);transform-origin:50% 100%;transition:opacity .2s ease .12s,transform .28s var(--ease) .12s,visibility 0s linear .4s}
+.float .grp .opts::after{content:"";position:absolute;left:-8px;right:-8px;top:100%;height:20px}
+@media (hover:hover){.float .grp:hover .opts{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1);transition:opacity .2s ease .06s,transform .32s var(--ease) .06s,visibility 0s}}
+.float .grp:focus-within .opts,.float .grp.open .opts{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1);transition:opacity .2s ease,transform .32s var(--ease),visibility 0s}
+@media (hover:hover){.float .grp:hover .head{background:#2a2a2a;color:#fff}}
+.fb.head{position:relative}
+.fb.head.wide{width:auto;padding:0 12px;display:flex;align-items:center;gap:8px;border-radius:999px}
+.fb.head .dot{opacity:1}
+.fb .badge{position:absolute;top:3px;right:3px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#fff;color:#0e0e0e;font:300 10px/14px var(--mono);text-align:center}
+.pent{display:grid;grid-template-columns:repeat(3,6px);gap:3px;justify-content:center}
+.pent i{width:6px;height:6px;border-radius:50%}
+.float .grp,.htools .grp{display:flex;align-items:center;gap:2px;padding:0;background:transparent;border:0;border-radius:999px}
+.float .sep{width:1px;height:20px;background:#333333;margin:0 6px}
+[hidden]{display:none!important}
+.fb{position:relative;width:36px;height:36px;flex:none;border-radius:50%;border:0;background:none;box-shadow:inset 0 0 0 1px var(--b-rest);color:var(--icon);cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s,box-shadow .15s}
+.fb:hover{background:var(--bg-hover);box-shadow:inset 0 0 0 1px var(--b-hover);color:#ffffff}
+.fb[aria-pressed=true]{background:var(--bg-act);box-shadow:inset 0 0 0 1px var(--b-act);color:#ffffff}
+.fb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fb .dot{width:12px;height:12px;border-radius:50%;opacity:.75;transition:opacity .12s,transform .12s}
+.fb:hover .dot,.fb[aria-pressed=true] .dot{opacity:1}
+.fb[aria-pressed=true] .dot{transform:scale(1.15)}
+.ftip{position:fixed;display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--s2);border:0;color:#ffffff;font-size:13px;line-height:1;padding:5px 5px 5px 12px;border-radius:12px;pointer-events:none;opacity:0;transform:translate(-50%,4px);transition:opacity .12s,transform .12s;z-index:6}
+.ftip.on{opacity:1;transform:translate(-50%,0)}
+.ftip.nokeys{padding-right:12px;padding-top:9px;padding-bottom:9px}
+.ftip kbd{font:300 12px/1 Inter;min-width:24px;height:24px;padding:0 6px;display:grid;place-items:center;background:rgba(255,255,255,.08);border-radius:7px;color:#cccccc}
+.ftip .ks{display:flex;gap:4px}
+/* Drawer (Matriz) */
+.drawer{width:var(--dw,440px);overflow:hidden;background:var(--s2);border:0;border-radius:16px;transform:translateX(calc(100% + 24px));visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s}
+.drawer{position:fixed;top:16px;right:16px;bottom:16px;z-index:20}
+.app{transition:padding-right .5s var(--ease)}
+.app:has(.drawer.on){padding-right:var(--dw,440px)}
+.drawer.on{transform:none;visibility:visible;transition:transform .5s var(--ease),visibility 0s}
+.dw{width:var(--dw,440px);height:100%;display:flex;flex-direction:column}
+.dh{position:absolute;top:24px;right:24px;z-index:2;padding:0;border:0;min-height:0}
+#dTop,#dLink,#dStar{display:none!important}
+#dClose{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--b-rest);color:var(--icon)}
+#dClose:hover{background:var(--bg-hover);box-shadow:inset 0 0 0 1px var(--b-hover);color:#fff}
+#dClose svg{width:18px;height:18px;stroke-width:1.5}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:14px;line-height:1.32;color:var(--text-muted);min-width:0}
+.crumbs button{background:none;border:0;padding:4px 6px;border-radius:var(--radius-xs);color:var(--text-muted);cursor:pointer;font-size:14px;line-height:1}
+.crumbs button:hover{background:var(--hover-outline);color:var(--text-heading)}
+.crumbs span.cur{color:var(--text-heading);padding:4px 2px}
+.crumbs i{font-style:normal;opacity:.6}
+.dact{display:flex;gap:2px;flex:none}
+.ib[aria-pressed=true] svg{fill:currentColor}
+.grip{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:2}
+.grip:hover,.grip:focus-visible{background:linear-gradient(90deg,transparent 3px,#525252 3px,#525252 5px,transparent 5px)}
+.df{display:none!important;justify-content:space-between;gap:12px;border-top:var(--border) solid var(--surface-02);padding:8px 16px}
+.df:empty{display:none}
+.df button{background:none;border:0;color:var(--text-description);cursor:pointer;font-size:14px;line-height:1;min-height:40px;padding:0 8px;border-radius:var(--radius-circular);max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.df button:hover{background:var(--hover-outline);color:var(--text-heading)}
+.hud{position:absolute;top:20px;font-size:13px;line-height:1.5;color:var(--text-muted);pointer-events:none}
+.hud.l{left:var(--margin)}.hud.r{right:var(--margin);text-align:right}
+.hud .t{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--text-heading);font-weight:300}
+.hud.r .t{justify-content:flex-end}
+.hud .t i{width:10px;height:10px;border-radius:2px;background:#fff}
+.hud .m{font-family:var(--mono);font-size:12px;color:var(--text-muted)}
+.hud .m b{color:var(--text-paragraph);font-weight:300}
+.fchip{position:absolute;left:var(--margin);top:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;line-height:1;color:var(--text-description);max-width:60%}
+.fchip b{font-weight:300;color:var(--text-heading)}
+.fchip button{background:none;border:var(--border) solid var(--elements-border);border-radius:var(--radius-circular);padding:0 12px;min-height:32px;font-size:12px;cursor:pointer;color:var(--text-heading)}
+.fchip button:hover{background:var(--hover-outline);border-color:transparent}
+.pop{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:var(--surface-01);border:var(--border) solid var(--surface-02);border-radius:var(--radius-default);padding:16px;min-width:300px;box-shadow:0 12px 24px -2px #00000066}
+.pop h4{margin:0 0 12px;font:300 14px/1 Inter;color:var(--text-heading)}
+.pop label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14px;line-height:1.32;cursor:pointer}
+.pop label small{display:block;color:var(--text-muted)}
+.pop input{accent-color:#fff;margin-top:2px}
+.htools .search{position:relative;width:38px;height:38px;padding:1px;gap:0;box-sizing:border-box;background:transparent;box-shadow:inset 0 0 0 1px transparent;transition:width .55s cubic-bezier(.22,1,.36,1),background-color .4s ease,box-shadow .4s ease}
+.htools .search.open{width:400px;background:#0e0e0e;box-shadow:inset 0 0 0 1px var(--b-rest)}
+.search input{flex:1;min-width:0;width:auto;opacity:0;padding:0;background:transparent;border:0;color:var(--text-heading);font:300 14px/1 Inter,system-ui,sans-serif;caret-color:#fff;transition:opacity .2s ease,padding .55s cubic-bezier(.22,1,.36,1)}
+.search input::placeholder{color:var(--text-muted)}
+.search input:focus{outline:none}
+.search.open input{opacity:1;padding:0 14px 0 6px;transition:opacity .35s ease .12s,padding .55s cubic-bezier(.22,1,.36,1)}
+.search ul:not([hidden]){animation:qdrop .3s cubic-bezier(.22,1,.36,1)}
+@keyframes qdrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.htools .search,.search input,.search ul{transition:none!important;animation:none!important}}
+.search.open #bSearch,.search.open #bSearch:hover{background:transparent;box-shadow:none;color:var(--icon)}
+.search ul{position:absolute;right:0;top:calc(100% + 10px);width:100%;min-width:0;box-sizing:border-box;list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto;background:#222222;border:0;border-radius:20px;box-shadow:0 12px 28px #00000080;z-index:7}
+.search li button{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:10px 12px;border-radius:999px;cursor:pointer;text-align:left;font-size:13px;line-height:1.32;color:var(--text-heading)}
+.search li button:hover,.search li button.on{background:rgba(255,255,255,.08)}
+.search li small{color:var(--text-muted);margin-left:auto}
+.home .lead{font-size:18px;line-height:1.5;color:var(--text-paragraph)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;font-size:14px;line-height:1.32;color:var(--text-description)}
+.steps svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.steps b{display:block;color:var(--text-heading);font-weight:300;margin-bottom:2px}
+.db{flex:1;overflow-y:auto;padding:24px}
+.dtop{display:flex;flex-direction:column;gap:8px;padding-right:56px}
+.dtop h2,.dtop p{margin:0!important}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:24px}
+.tags .tag{margin:0}
+.tag svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.db h2{font-size:32px;line-height:1.24}
+.db p.desc{font-size:14px;line-height:1.32;color:rgba(204,204,204,.56)}
+.db h3{font:300 14px/1 Inter;color:var(--text-muted);margin:40px 0 8px}
+.db p{margin:0 0 12px}
+.desc{font-size:14px;line-height:1.32;color:var(--text-description)}
+.tag{font-family:var(--tagfont);font-weight:300;text-transform:uppercase;letter-spacing:.04em;display:inline-flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:#515151;font-size:10px;line-height:1;color:var(--text-heading);margin:0 6px 6px 0}
+.tag i{width:8px;height:8px;border-radius:50%}
+/* ListContent (Matriz, Line) */
+.lc{list-style:none;margin:0;padding:0}
+.lc li{border-bottom:0}
+.dtop + .lc{margin-top:40px}
+.score{margin-top:40px}
+.sc{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.sc li{display:grid;gap:8px}
+.sc-row{display:flex;justify-content:space-between;align-items:baseline}
+.sc-l,.sc-v{font-size:14px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.sc-b{display:block;height:4px;border-radius:2px;background:#ffffff14;overflow:hidden}
+.sc-b i{display:block;height:100%;background:#fff;border-radius:2px}
+.sc .sc-d{margin:0;font-size:13px;line-height:1.4;color:rgba(255,255,255,.56)}
+.prose{margin-top:40px;display:grid;gap:24px}
+.prose p{margin:0;font-size:14px;line-height:1.4;color:rgba(255,255,255,.56)}
+.prose .il{display:inline-flex;align-items:center;gap:4px;padding:0;margin:0;border:0;border-radius:0;background:none;color:#fff;font:inherit;line-height:inherit;cursor:pointer;vertical-align:baseline}
+.prose .il i{width:8px;height:8px;border-radius:50%;margin:0 2px;flex:none}
+.prose .il span{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .2s}
+.prose .il svg{flex:none}
+.prose .nw{white-space:nowrap}
+.prose .il:hover span{text-decoration-color:rgba(255,255,255,.64)}
+.lc button{width:100%;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:12px;justify-items:center;background:none;border:0;text-align:left;cursor:pointer;line-height:1.32}
+.lc button:hover{background:var(--hover-outline)}
+.lc button>span{justify-self:stretch}
+.lc button>i{margin-top:3px}
+.lc button>svg{margin-top:1px!important}
+.lc b{font-weight:300;color:var(--text-heading);font-size:14px;line-height:1;display:block;margin-bottom:4px}
+.lc small{display:block;font-size:14px;line-height:1.2;color:rgba(204,204,204,.56)}
+.lc i{width:8px;height:8px;border-radius:50%;margin-top:6px}
+.lc em{display:none;font-style:normal;font-size:12px;color:var(--text-muted);padding-top:3px}
+/* teses */
+.tese{border:var(--border) solid var(--elements-border);border-radius:var(--radius-default);padding:16px;margin-bottom:12px}
+.tese textarea{width:100%;background:transparent;border:0;resize:vertical;min-height:72px;color:var(--text-heading);font-size:15px;line-height:1.5;padding:0}
+.tese textarea:focus{outline:none}
+.tese:focus-within{border-color:var(--text-heading)}
+.tese .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tese .ref{font-size:12px;color:var(--text-muted)}
+.chips{display:flex;gap:4px}
+.chips button{border:var(--border) solid var(--elements-border);background:none;border-radius:var(--radius-circular);padding:0 10px;min-height:28px;font-size:12px;line-height:1;cursor:pointer;color:var(--text-description)}
+.chips button[aria-pressed=true]{background:var(--selected);border-color:var(--selected);color:var(--action-primary-on-label)}
+.chips button:hover{background:var(--hover-outline)}
+.chips button[aria-pressed=true]:hover{background:var(--selected);opacity:.8}
+.x{background:none;border:0;color:var(--text-muted);cursor:pointer;font-size:12px;min-height:28px}
+.x:hover{color:var(--text-heading)}
+.toast{font-size:14px;color:var(--text-muted);margin-left:8px}
+@media(max-width:860px){.brand span{display:none}.drawer.on{position:fixed;inset:0;top:auto;height:70dvh;width:100%;border-left:0;border-top:var(--border) solid var(--surface-02)}.dw{width:100%}.key,.hint{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+b,strong{font-weight:300}
+
+/* glass */
+:root{--glass:rgba(30,30,30,.32);--glass-strong:rgba(30,30,30,.5);--glass-btn:rgba(20,20,20,.28);--blur:blur(14px) saturate(180%) brightness(1.08);--glass-edge:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.06)}
+.float .grp .opts,.hcard,.search ul{background:var(--glass)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--glass-edge),0 12px 28px #00000066!important}
+#bar{background:none!important;box-shadow:none!important}
+#bar::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--glass-edge),0 12px 28px #00000066;pointer-events:none}
+.htools .search.open{background:var(--glass)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.drawer{background:var(--glass-strong)!important;-webkit-backdrop-filter:blur(20px) saturate(180%) brightness(1.05);backdrop-filter:blur(20px) saturate(180%) brightness(1.05);box-shadow:var(--glass-edge)}
+.htools .search:not(.open) #bSearch,#zoomc .fb,#helpc .fb{background:var(--glass-btn);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+#zoomc .fb:hover,#helpc .fb:hover,.htools .search:not(.open) #bSearch:hover{background:var(--bg-hover)}
+#zoomc .zpct{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);background:var(--glass-btn)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hbar"><div class="brand"><h1>Ecossistema da Arte</h1></div><div class="htools" id="htools"><div class="grp search" id="search"><button class="fb" id="bSearch" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></button><input id="q" type="text" placeholder="Buscar ator, ação ou grupo" aria-label="Buscar" tabindex="-1"><ul id="qr" hidden></ul></div></div></div>
+  </header>
+  <main>
+    <section class="stage">
+      <svg id="map" viewBox="-740 -760 1480 1590" style="overflow:visible" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa radial: a Registradora no centro, um anel interno com 14 ações e um anel externo com 23 atores"><g id="w"></g></svg>
+            <div class="fchip" id="fchip" hidden></div>
+      <div class="pop" id="pop" hidden></div>
+      <div class="float" id="bar" role="toolbar" aria-label="Controles do mapa"></div>
+      <div class="float zoomc" id="zoomc" role="group" aria-label="Zoom"><button class="fb" id="zOut" aria-label="Diminuir zoom"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="zpct" id="zPct" aria-label="Voltar para 100%">100%</button><button class="fb" id="zIn" aria-label="Aumentar zoom"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
+      <div class="float helpc" id="helpc">
+        <div class="hwrap"><button class="fb hb" id="hAbout" aria-label="Sobre a plataforma" aria-describedby="hAboutC"><span>?</span></button>
+          <div class="hcard" id="hAboutC" role="tooltip"><h4>Ecossistema da Arte</h4><p>Um mapa de quem participa do mercado de arte, como esses atores se relacionam e o que cada um faria numa registradora de obras. Serve para levantar teses de adesão.</p>
+          <p>Passe o mouse para ver conexões e clique para ler os detalhes. Arraste para mover, use a rodinha ou os botões para dar zoom e <kbd>⌘K</kbd> para buscar.</p></div></div>
+        <div class="hwrap"><button class="fb hb" id="hLegend" aria-label="Legenda" aria-describedby="hLegendC"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2.2"/><rect x="4.8" y="14.8" width="4.4" height="4.4" rx="1"/><path d="M13 7h7M13 17h7"/></svg></button>
+          <div class="hcard" id="hLegendC" role="tooltip"><ul class="lg">
+            <li><i class="lg-dot" style="background:#99aa33"></i><span><b>Ator</b> A cor indica o grupo.</span></li>
+            <li><i class="lg-sq"></i><span><b>Ação</b> O que os atores fariam na Registradora.</span></li>
+            <li><i class="lg-ln"></i><span><b>Linha</b> Relação entre atores, ou entre ator e ação no modo Ações.</span></li>
+            <li><i class="lg-gl"></i><span><b>Brilho</b> Ligado ao item em foco.</span></li>
+          </ul></div></div>
+      </div>
+      <div class="ftip" id="ftip" role="tooltip"></div>
+    </section>
+    <aside class="drawer" id="drawer" aria-live="polite"><div class="grip" id="grip" role="separator" aria-label="Redimensionar painel" tabindex="0"></div><div class="dw"><div class="dh"><nav class="crumbs" id="dTop" aria-label="Caminho"></nav><div class="dact"><button class="ib" id="dStar" style="display:none" aria-label="Marcar como ponto de alavancagem" title="Ponto de alavancagem" hidden><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button><button class="ib" id="dLink" aria-label="Copiar link" title="Copiar link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button><button class="ib" id="dClose" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div><div class="db" id="db"></div><div class="df" id="df"></div></div></aside>
+  </main>
+</div>
+
+<script>
+{
+const G={reg:'Registrantes',pay:'Clientes',int:'Intermediários',att:'Validadores',gov:'Governança'};
+const GD={reg:'Inauguram o registro da obra: criam a base de obras registradas e a legitimidade inicial.',pay:'Consomem o registro para precificar risco, conceder crédito e gerir patrimônio. Quem paga pela Registradora.',int:'Movimentam as obras nos mercados primário e secundário. Adesão futura, puxada por compliance.',att:'Emitem os sinais de autenticidade, condição e custódia que dão confiança ao registro.',gov:'Definem as regras do jogo, cobram tributos e governam o padrão do Art ID.'};
+const ORDER=['reg','pay','int','att','gov'];
+const ED=[
+'O artista entrega obras à galeria em consignação: a obra fica com a galeria para ser exposta e vendida, mas continua sendo do artista até a venda. O artista produz; a galeria cuida da exposição, do preço e da negociação.',
+'Quando a obra consignada é vendida, a galeria paga ao artista a parte dele, descontada a comissão. A galeria recebe do comprador; o artista recebe o repasse, normalmente sem ver o contrato de venda.',
+'A galeria vende a obra ao colecionador no mercado primário. A galeria escolhe o comprador e negocia; o colecionador passa a ser o dono e o responsável pela documentação da obra.',
+'O colecionador paga à galeria pela obra comprada. É o lado financeiro da venda primária: o colecionador paga, a galeria fica com a comissão e repassa o resto ao artista.',
+'O colecionador revende obras por meio de dealers, no mercado secundário. O colecionador oferece a obra; o dealer encontra comprador e lucra com a diferença de preço, muitas vezes sem revelar quem vendeu.',
+'O dealer oferece obras ao colecionador, em vendas privadas. O dealer faz a curadoria e a negociação; o colecionador avalia e compra, dependendo do que o dealer conta sobre a origem da obra.',
+'O colecionador entrega obras para a casa de leilão vender. O colecionador consigna o lote; a casa avalia, cataloga, divulga e conduz o leilão.',
+'Herdeiros e espólios vendem obras herdadas em leilão. Os herdeiros decidem o que vender; a casa de leilão organiza a venda e precisa confirmar que a herança dá direito a vender a obra.',
+'Depois do leilão, a casa repassa ao vendedor o valor arrecadado, descontadas as taxas. A casa recebe do arrematante; o colecionador que vendeu recebe o líquido.',
+'A galeria paga às feiras pelo estande onde expõe e vende obras. A feira reúne compradores num só lugar; a galeria leva o acervo e faz as vendas.',
+'O colecionador paga o prêmio do seguro da coleção. O colecionador informa o que tem e quanto vale; a seguradora calcula o prêmio com base nisso.',
+'A seguradora assume o risco de dano, perda ou roubo das obras do colecionador. Para isso ela precisa saber o que existe, onde está e em que estado, informação que hoje vem espalhada e incompleta.',
+'Museus pagam apólices para o acervo e para obras que emprestam a exposições. O museu declara as obras e o trajeto; a seguradora cobre o risco de ponta a ponta.',
+'A seguradora divide com resseguradoras e brokers parte do risco que assumiu. A seguradora fica com uma parcela; os resseguradores absorvem o resto e precisam confiar nos mesmos dados.',
+'Restauradores enviam à seguradora laudos sobre o estado de conservação das obras. O restaurador examina e documenta; a seguradora usa o laudo para precificar e para resolver sinistros.',
+'Especialistas informam à seguradora avaliações de valor e pareceres de autenticidade. O especialista atesta; a seguradora usa isso para definir quanto cobre.',
+'Especialistas avaliam obras que o banco vai aceitar como garantia de crédito. O especialista dá o valor e a autenticidade; o banco decide quanto emprestar com base nisso.',
+'O banco empresta dinheiro ao colecionador usando obras de arte como garantia. O banco concede o crédito; o colecionador mantém a obra, mas ela fica comprometida com o empréstimo.',
+'O colecionador oferece a obra como garantia do empréstimo e assume o risco de perdê-la. O banco precisa ter certeza de que ele é o dono e de que a obra não está dada em garantia a outro credor.',
+'Verificadores fazem due diligence para o banco: conferem documentos, propriedade e procedência antes do crédito. O verificador investiga; o banco decide.',
+'Verificadores fazem due diligence para a seguradora antes da apólice ou de um sinistro. O verificador confere documentos e atribuição; a seguradora decide se aceita o risco.',
+'Wealth managers incluem a coleção na gestão do patrimônio do cliente. O gestor precisa de um inventário confiável com valor atualizado; o colecionador fornece os dados das obras.',
+'Family offices estruturam a coleção da família, incluindo herança, sucessão e compliance. O family office organiza; o colecionador e a família decidem o destino das obras.',
+'Custodiantes e freeports guardam fisicamente as obras do colecionador. O custodiante controla quem entra e sai e o estado da obra; o colecionador continua dono.',
+'O colecionador paga ao custodiante pela guarda das obras. É um custo fixo de quem tem coleção relevante e quer segurança ou vantagens fiscais.',
+'A seguradora impõe condições mínimas de guarda, como clima, segurança e acesso. A seguradora define as regras; o custodiante precisa cumprir e comprovar que cumpre.',
+'Transportadores e art handlers levam obras de e para galerias. O transportador embala, move e registra o estado na saída e na chegada; a galeria contrata e recebe.',
+'Transportadores levam obras emprestadas entre museus e exposições. O transportador cuida do manuseio e dos documentos; o museu acompanha e confere a condição.',
+'Transportadores levam os lotes até a casa de leilão e depois até o comprador. O transportador registra a condição em cada etapa; a casa de leilão coordena.',
+'Fundações e estates mantêm o catálogo raisonné e passam informações de autenticação aos especialistas. A fundação é a fonte; o especialista usa essa base para atestar.',
+'A fundação cuida do legado do artista: direitos, imagem e obra. A fundação administra; o artista ou a família definem o que ela pode fazer.',
+'O colecionador empresta ou doa obras a museus. O colecionador cede a obra; o museu exibe, conserva e documenta, o que valoriza a peça e a história dela.',
+'O colecionador paga imposto sobre o ganho de capital quando vende uma obra com lucro. O fisco cobra; o colecionador precisa provar quanto pagou e quando.',
+'Casas de leilão recolhem impostos e reportam vendas ao Estado. A casa é a fonte da informação; o fisco usa os dados para tributar.',
+'O droit de suite dá ao artista uma porcentagem em cada revenda da obra, mas hoje quase não é cobrado porque as revendas não são rastreadas. O Estado deveria garantir o pagamento; o artista deveria receber.',
+'Depois que o artista morre, o droit de suite passa aos herdeiros. O Estado regula o direito; os herdeiros recebem, quando a revenda é identificada.',
+'Reguladores de AML exigem que galerias identifiquem compradores e vendedores e reportem operações suspeitas. O regulador define as regras; a galeria cumpre e arca com o custo.',
+'Reguladores exigem KYC/AML das casas de leilão. As casas já operam essas rotinas; o regulador fiscaliza e cobra a trilha de auditoria.',
+'Reguladores exigem KYC/AML dos dealers, que historicamente operam com pouca transparência. O regulador pressiona; o dealer precisa identificar quem está do outro lado.',
+'Reguladores exigem KYC/AML dos bancos que aceitam arte como garantia. O regulador cobra a origem dos recursos e dos bens; o banco precisa comprovar.',
+'Órgãos de patrimônio protegem os bens culturais públicos dos museus. O órgão regula e fiscaliza; o museu cuida e presta contas do acervo.',
+'O Cultural Registry Council define e governa o padrão de registro adotado pelos órgãos de patrimônio. O conselho propõe as regras; o órgão público adota e valida.',
+'O Cultural Registry Council convida museus para serem os primeiros a registrar. O conselho oferece o padrão; o museu inaugura registros e dá credibilidade ao sistema.'
+];
+const SC={
+  art:{inc:[4,'Garante autoria, prova a origem da obra e abre caminho para receber o droit de suite.'],atr:[2,'Precisa de tempo e organização para documentar a própria produção.'],inf:[4,'Registrar na origem dá credibilidade ao dossiê para todos que vêm depois.'],pro:[5,'Entra na fase Alpha, junto com museus e fundações.']},
+  mus:{inc:[4,'Organiza o acervo, facilita empréstimos e reforça a governança.'],atr:[2,'Processos institucionais lentos e acervos grandes para documentar.'],inf:[5,'Founding registrant: dá legitimidade pública ao padrão.'],pro:[5,'Ponto de partida, na fase Alpha.']},
+  her:{inc:[4,'Comprova a herança e valoriza o espólio antes da venda.'],atr:[3,'A documentação costuma ser incompleta e às vezes disputada.'],inf:[3,'Alimenta leilões e o rastreio do droit de suite.'],pro:[5,'Fase Alpha, com documentação reforçada.']},
+  fun:{inc:[5,'Protege o legado e centraliza a autenticação do artista.'],atr:[2,'Pode resistir a dividir o controle sobre o catálogo raisonné.'],inf:[5,'É a fonte que especialistas usam para atestar.'],pro:[5,'Fase Alpha; pode inaugurar registros.']},
+  col:{inc:[4,'Prova propriedade, facilita seguro, crédito e revenda.'],atr:[3,'Valoriza a discrição e teme exposição patrimonial e fiscal.'],inf:[4,'Está no centro das relações: quase todos os fluxos passam por ele.'],pro:[3,'Entra na fase Beta, puxado por seguradoras e bancos.']},
+  seg:{inc:[5,'Precifica melhor o risco e resolve sinistros com dados confiáveis.'],atr:[1,'Não perde nada com transparência; já paga por essa informação.'],inf:[4,'Exigências de apólice puxam colecionadores, custodiantes e restauradores.'],pro:[5,'Primeiro cliente pagante, na fase Alpha.']},
+  res:{inc:[4,'Avalia carteiras de risco com os mesmos dados da seguradora.'],atr:[1,'Não tem razão para resistir à transparência.'],inf:[3,'Reforça o padrão de dados exigido das seguradoras.'],pro:[3,'Fase Beta, depois das seguradoras.']},
+  ban:{inc:[5,'Aceita arte como garantia com propriedade e ônus verificados.'],atr:[2,'Precisa adaptar processos de crédito e compliance.'],inf:[4,'O crédito atrai colecionadores e exige avaliações de especialistas.'],pro:[2,'Fase 1.0, quando o registro já tiver volume.']},
+  wea:{inc:[4,'Inclui a coleção no patrimônio do cliente com valor confiável.'],atr:[2,'Depende de o cliente aceitar documentar a coleção.'],inf:[3,'Leva colecionadores de alto patrimônio para o registro.'],pro:[2,'Fase 1.0.']},
+  fam:{inc:[4,'Resolve inventário, sucessão e compliance da coleção da família.'],atr:[2,'A família pode preferir discrição.'],inf:[3,'Organiza coleções grandes de uma vez.'],pro:[2,'Fase 1.0.']},
+  gal:{inc:[3,'Reduz o custo de KYC/AML e dá prova de venda ao comprador.'],atr:[4,'Perde parte do controle sobre preço e informação.'],inf:[4,'Representa artistas e vende no primário: puxa os dois lados.'],pro:[3,'Fase Beta, com adesão futura.']},
+  dea:{inc:[2,'Só ganha se o registro baratear compliance ou acelerar vendas.'],atr:[5,'Lucra com a opacidade do mercado secundário.'],inf:[3,'Movimenta muitas obras, mas resiste a padronizar.'],pro:[1,'Último a entrar, na fase 1.0, por pressão regulatória.']},
+  lei:{inc:[4,'Já opera AML; o registro reduz esse custo e valoriza os lotes.'],atr:[2,'Precisa expor dados de consignantes.'],inf:[4,'Vendas públicas viram referência de preço e proveniência.'],pro:[3,'Fase Beta.']},
+  fei:{inc:[2,'Ganha credibilidade ao exigir obras registradas.'],atr:[2,'Depende da adesão das galerias expositoras.'],inf:[3,'Pode tornar o registro um critério de participação.'],pro:[2,'Fase 1.0.']},
+  esp:{inc:[3,'Tem o parecer reconhecido, com autoria explícita.'],atr:[3,'Teme a responsabilidade jurídica por atestar.'],inf:[4,'A autenticidade sustenta seguro, crédito e venda.'],pro:[3,'Fase Beta.']},
+  rst:{inc:[3,'Os laudos de condição ganham valor e circulação.'],atr:[2,'Precisa padronizar o formato dos laudos.'],inf:[3,'Os laudos são essenciais para seguradoras.'],pro:[3,'Fase Beta.']},
+  ver:{inc:[4,'Faz due diligence mais rápida e reaproveitável.'],atr:[1,'O registro é matéria-prima do trabalho deles.'],inf:[3,'Atende bancos e seguradoras ao mesmo tempo.'],pro:[3,'Fase Beta.']},
+  cus:{inc:[3,'Comprova a guarda e atende às exigências das seguradoras.'],atr:[3,'Freeports valorizam o sigilo.'],inf:[3,'Saber onde a obra está é chave para seguro e crédito.'],pro:[3,'Fase Beta.']},
+  tra:{inc:[3,'Registra condição na saída e na chegada e reduz disputas.'],atr:[2,'Adiciona um passo à operação.'],inf:[2,'Gera dados de condição em cada movimento.'],pro:[3,'Fase Beta.']},
+  est:{inc:[4,'Ganha rastreabilidade para tributar e cobrar o droit de suite.'],atr:[2,'Exige integração e mudança regulatória.'],inf:[5,'Pode tornar o registro obrigatório.'],pro:[2,'Fase 1.0.']},
+  aml:{inc:[4,'Tem trilha de auditoria pronta para fiscalizar.'],atr:[1,'Só ganha com mais transparência.'],inf:[5,'A exigência de KYC/AML empurra galerias, leilões, dealers e bancos.'],pro:[3,'Fase Beta.']},
+  pat:{inc:[4,'Protege e acompanha os bens culturais públicos.'],atr:[2,'A burocracia pública desacelera a adoção.'],inf:[4,'Valida o padrão perante o setor público.'],pro:[5,'Fase Alpha.']},
+  crc:{inc:[5,'Existe para governar o padrão do Art ID.'],atr:[1,'É quem cria o padrão.'],inf:[5,'Define as regras e convida os primeiros registrantes.'],pro:[5,'Fase Alpha.']}
+};
+// explanatory text with inline links: {x:id|text} -> action, {a:id|text} -> actor
+const TX={
+  art:['Artistas vivos são a origem mais confiável de um registro. Eles {x:reg|inauguram o registro} da própria obra, {x:dir|declaram os direitos} de autoria e beneficiários e passam a {x:dro|rastrear o droit de suite} nas revendas.',
+       'Consignam obras para {a:gal|Galerias}, que repassam a venda, e têm o legado cuidado por {a:fun|Fundações e estates}. Hoje o droit de suite devido pelo {a:est|Estado e fisco} quase não é cobrado, porque as revendas não são rastreadas.'],
+  mus:['Museus são o ponto de partida do registro, com acervos e governança já estruturados. Eles {x:reg|inauguram registros}, {x:pro|documentam proveniência}, {x:con|registram condição}, {x:cus|sinalizam custódia}, {x:inv|gerem o inventário} e ajudam a {x:pad|governar o padrão}.',
+       'O {a:crc|Cultural Registry Council} os convida como founding registrants e os {a:pat|Órgãos de patrimônio} tutelam os bens públicos. Recebem empréstimos e doações de {a:col|Colecionadores}, usam {a:tra|Transportadores e art handlers} nos empréstimos e pagam apólice de acervo a {a:seg|Seguradoras}.'],
+  her:['Herdeiros e espólios registram obras de artistas falecidos, com documentação reforçada. Eles {x:reg|inauguram o registro}, {x:dir|declaram os direitos} herdados e {x:dro|rastreiam o droit de suite}.',
+       'Vendem o espólio por meio de {a:lei|Casas de leilão} e têm direito ao droit de suite pago pelo {a:est|Estado e fisco} quando a revenda é identificada.'],
+  fun:['Fundações e estates cuidam do legado do artista e podem ser a origem de muitos registros. Elas {x:reg|inauguram registros}, {x:dir|declaram direitos} e {x:aut|atestam autenticidade} a partir do catálogo raisonné.',
+       'Gerem o legado e os direitos de {a:art|Artistas vivos} e passam o catálogo e as informações de autenticação a {a:esp|Especialistas e curadores}.'],
+  col:['Colecionadores estão no centro do ecossistema. Eles {x:reg|inauguram registros}, {x:pro|documentam proveniência}, {x:tra|declaram transações} e usam o registro para {x:inv|gerir o inventário} da coleção.',
+       'Compram de {a:gal|Galerias} e {a:dea|Dealers} e vendem em {a:lei|Casas de leilão}. Pagam seguro a {a:seg|Seguradoras}, dão obras como garantia a {a:ban|Bancos} e pagam a guarda a {a:cus|Custodiantes e freeports}. Têm o patrimônio gerido por {a:wea|Wealth managers} e {a:fam|Family offices}, emprestam ou doam a {a:mus|Museus e acervos públicos} e pagam impostos ao {a:est|Estado e fisco}.'],
+  seg:['As seguradoras são o primeiro cliente pagante da Registradora e usam o registro no underwriting. Elas {x:apo|registram a apólice} para sinalizar que a obra está segurada e {x:api|consultam o registro} antes de precificar o risco ou pagar um sinistro.',
+       'Cobrem o risco da coleção de {a:col|Colecionadores} e de {a:mus|Museus e acervos públicos}, que pagam o prêmio, e dividem parte desse risco com {a:res|Resseguradoras e brokers}. Dependem dos laudos de {a:rst|Restauradores}, das avaliações de {a:esp|Especialistas e curadores} e da due diligence de {a:ver|Verificadores}, e exigem condições de guarda de {a:cus|Custodiantes e freeports}.'],
+  res:['Resseguradoras e brokers distribuem o risco das apólices de arte. Elas {x:apo|registram apólices} e {x:api|consultam o registro} para avaliar carteiras com os mesmos dados da seguradora.',
+       'Recebem parte do risco assumido por {a:seg|Seguradoras}.'],
+  ban:['Bancos usam a propriedade verificada para dar crédito com arte como garantia. Eles {x:gar|registram a garantia}, {x:api|consultam o registro} antes de emprestar e {x:kyc|verificam KYC/AML} das partes.',
+       'Emprestam a {a:col|Colecionadores}, que dão a obra como garantia. Dependem das avaliações de {a:esp|Especialistas e curadores} e da due diligence de {a:ver|Verificadores}, e respondem às exigências dos {a:aml|Reguladores de AML}.'],
+  wea:['Wealth managers tratam a coleção como parte do patrimônio do cliente. Eles {x:api|consultam o registro} e o usam para {x:inv|gerir o inventário} com valores confiáveis.',
+       'Fazem a gestão patrimonial da coleção de {a:col|Colecionadores}.'],
+  fam:['Family offices precisam de inventário, sucessão e compliance. Eles {x:api|consultam o registro} e o usam para {x:inv|gerir o inventário} da coleção da família.',
+       'Estruturam a coleção e a sucessão de {a:col|Colecionadores}.'],
+  gal:['Galerias vendem e representam artistas e devem aderir em uma segunda onda. Elas {x:pro|documentam proveniência}, {x:cus|sinalizam custódia}, {x:tra|declaram transações}, {x:kyc|verificam KYC/AML} e {x:api|consultam o registro}.',
+       'Recebem obras em consignação de {a:art|Artistas vivos} e repassam a venda. Vendem a {a:col|Colecionadores}, pagam estande a {a:fei|Feiras}, recebem obras de {a:tra|Transportadores e art handlers} e seguem as exigências dos {a:aml|Reguladores de AML}.'],
+  dea:['Dealers negociam no mercado secundário e ganham com a opacidade, por isso devem ser os últimos a aderir. No registro, eles {x:pro|documentam proveniência}, {x:tra|declaram transações} e {x:kyc|verificam KYC/AML}.',
+       'Compram e vendem com {a:col|Colecionadores} em vendas privadas e estão sob pressão crescente dos {a:aml|Reguladores de AML}.'],
+  lei:['Casas de leilão já operam rotinas de AML, e o registro reduz esse custo. Elas {x:pro|documentam proveniência}, {x:tra|declaram transações}, {x:kyc|verificam KYC/AML} e {x:api|consultam o registro}.',
+       'Recebem lotes de {a:col|Colecionadores} e de {a:her|Herdeiros e espólios} e repassam o valor da venda. Usam {a:tra|Transportadores e art handlers}, recolhem impostos para o {a:est|Estado e fisco} e respondem aos {a:aml|Reguladores de AML}.'],
+  fei:['Feiras concentram vendas e circulação de obras e podem tornar o registro um critério de participação. Elas {x:tra|declaram transações} feitas no evento.',
+       'Recebem o pagamento de estande de {a:gal|Galerias}.'],
+  esp:['Especialistas e curadores atestam autenticidade como um sinal qualificado, não como verdade absoluta. Eles {x:aut|atestam autenticidade} com autoria e responsabilidade explícitas.',
+       'Usam o catálogo raisonné de {a:fun|Fundações e estates} e entregam avaliações a {a:seg|Seguradoras} e a {a:ban|Bancos}.'],
+  rst:['Restauradores emitem laudos sobre o estado de conservação das obras. Eles {x:con|registram a condição}, com data e validade.',
+       'Os laudos vão para {a:seg|Seguradoras}, que os usam para precificar e resolver sinistros.'],
+  ver:['Verificadores validam documentos e atribuição antes de grandes decisões. Eles {x:aut|atestam autenticidade} a partir da due diligence.',
+       'Fazem due diligence para {a:ban|Bancos} e {a:seg|Seguradoras}.'],
+  cus:['Custodiantes e freeports informam onde a obra está e sob guarda de quem. Eles {x:cus|sinalizam a custódia}, sem transferir a responsabilidade para a Registradora.',
+       'Guardam obras de {a:col|Colecionadores}, que pagam pela custódia, e seguem as condições de guarda exigidas por {a:seg|Seguradoras}.'],
+  tra:['Transportadores e art handlers registram o manuseio e a condição antes e depois de cada movimento. Eles {x:con|registram a condição} e {x:cus|sinalizam a custódia} durante o transporte.',
+       'Transportam obras de {a:gal|Galerias}, empréstimos de {a:mus|Museus e acervos públicos} e lotes de {a:lei|Casas de leilão}.'],
+  est:['O Estado e o fisco usam a rastreabilidade para cobrar impostos e o droit de suite. Eles {x:dro|rastreiam o droit de suite} a partir das transações declaradas.',
+       'Cobram impostos de {a:col|Colecionadores} e de {a:lei|Casas de leilão}. Devem garantir o droit de suite a {a:art|Artistas vivos} e a {a:her|Herdeiros e espólios}, que hoje quase não é pago.'],
+  aml:['Os reguladores de AML exigem identificação das partes e trilha de auditoria. Eles cobram que o mercado {x:kyc|verifique KYC/AML} em cada operação.',
+       'Fiscalizam {a:gal|Galerias}, {a:lei|Casas de leilão}, {a:dea|Dealers} e {a:ban|Bancos}.'],
+  pat:['Os órgãos de patrimônio cuidam dos bens culturais públicos. Eles ajudam a {x:pad|governar o padrão} e usam o registro para {x:inv|gerir o inventário} público.',
+       'Tutelam os bens de {a:mus|Museus e acervos públicos} e adotam o padrão governado pelo {a:crc|Cultural Registry Council}.'],
+  crc:['O Cultural Registry Council é o consórcio que governa o padrão do Art ID. Ele {x:pad|governa o padrão} e define as regras de elegibilidade.',
+       'Leva a governança do padrão aos {a:pat|Órgãos de patrimônio} e convida {a:mus|Museus e acervos públicos} como founding registrants.']
+};
+function proseHTML(id){const mk=(k,v,t)=>k==='x'?`<button class="il" data-x="${v}"><svg width="12" height="12" viewBox="-6 -6 12 12" aria-hidden="true"><rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="1.4"/></svg><span>${esc(t)}</span></button>`:`<button class="il" data-a="${v}"><i style="background:${gc(byA[v].g)}"></i><span>${esc(t)}</span></button>`;
+  return `<div class="prose">${TX[id].map(p=>`<p>${esc(p).replace(/\{(a|x):([a-z]+)\|([^}]+)\}([.,;:!?]?)/g,(m,k,v,t,q)=>`<span class="nw">${mk(k,v,t)}${q}</span>`)}</p>`).join('')}</div>`}
+const SCL=[['inc','Incentivo'],['atr','Atrito'],['inf','Influência'],['pro','Prontidão']];
+function scoreHTML(id){const s=SC[id];if(!s)return'';return `<div class="score"><ul class="sc">${SCL.map(([k,l])=>`<li><div class="sc-row"><span class="sc-l">${l}</span><span class="sc-v">${s[k][0]}</span></div><span class="sc-b" role="meter" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${s[k][0]}" aria-label="${l}"><i style="width:${s[k][0]*20}%"></i></span><p class="sc-d">${esc(s[k][1])}</p></li>`).join('')}</ul></div>`}
+const T={d:'Dinheiro',o:'Obra',i:'Informação',r:'Risco',g:'Regulação'};
+const A=[
+['art','Artistas vivos','reg','Inauguram o registro da própria obra e assinam a declaração.'],
+['mus','Museus e acervos públicos','reg','Registram acervos com governança. Ponto de partida (Fase 1).'],
+['her','Herdeiros e espólios','reg','Registram obras de artistas falecidos, com documentação reforçada.'],
+['fun','Fundações e estates','reg','Cuidam do legado do artista e podem inaugurar registros.'],
+['col','Colecionadores','reg','Documentam aquisição e proveniência das obras que possuem.'],
+['seg','Seguradoras','pay','Primeiro cliente pagante. Usam o registro no underwriting.'],
+['res','Resseguradoras e brokers','pay','Distribuem e compartilham o risco das apólices.'],
+['ban','Bancos','pay','Usam ownership verificado para crédito com arte como garantia.'],
+['wea','Wealth managers','pay','Gerem coleções como parte do patrimônio dos clientes.'],
+['fam','Family offices','pay','Precisam de inventário, sucessão e compliance.'],
+['gal','Galerias','int','Vendem e representam artistas. Adesão futura.'],
+['dea','Dealers','int','Negociam no mercado secundário e ganham com a opacidade.'],
+['lei','Casas de leilão','int','Já operam rotinas de AML. O registro reduz esse custo.'],
+['fei','Feiras','int','Concentram vendas e circulação de obras.'],
+['esp','Especialistas e curadores','att','Atestam autenticidade como sinal, não como verdade absoluta.'],
+['rst','Restauradores','att','Emitem laudos de condição da obra.'],
+['ver','Verificadores','att','Validam documentos e atribuição.'],
+['cus','Custodiantes e freeports','att','Sinalizam onde a obra está e sob guarda de quem.'],
+['tra','Transportadores e art handlers','att','Registram manuseio e condição antes e depois do transporte.'],
+['est','Estado e fisco','gov','Usa a rastreabilidade para impostos e droit de suite.'],
+['aml','Reguladores de AML','gov','Exigem identificação das partes e trilha de auditoria.'],
+['pat','Órgãos de patrimônio','gov','Cuidam dos bens culturais públicos.'],
+['crc','Cultural Registry Council','gov','Consórcio que governa o padrão do Art ID.']
+].map(([id,n,g,d])=>({id,n,g,d}));
+const TY={pf:'Pessoa física',cul:'Instituição cultural',esp:'Especialista técnico',log:'Guarda e transporte',fin:'Instituição financeira',mer:'Mercado',pub:'Poder público',con:'Consórcio'};
+const TYI={pf:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',cul:'<path d="M12 3l9 5H3z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8M4 18h16M3 21h18"/>',esp:'<path d="M12 3l2.4 1.8 3-.1.9 2.9 2.4 1.8-.9 2.8.9 2.8-2.4 1.8-.9 2.9-3-.1L12 21l-2.4-1.8-3 .1-.9-2.9-2.4-1.8.9-2.8-.9-2.8 2.4-1.8.9-2.9 3 .1z"/><path d="M9 12l2 2 4-4"/>',log:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',fin:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',mer:'<path d="M4 9h16l-1.5-5h-13z"/><path d="M5 9v11h14V9M10 20v-5h4v5"/>',pub:'<path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',con:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.8 7.2 6.2 15.8M13.2 7.2l4.6 8.6M7.5 18h9"/>'};
+const TYP={art:'pf',her:'pf',col:'pf',mus:'cul',fun:'cul',seg:'fin',res:'fin',ban:'fin',wea:'fin',fam:'fin',gal:'mer',dea:'mer',lei:'mer',fei:'mer',esp:'esp',rst:'esp',ver:'esp',cus:'log',tra:'log',est:'pub',aml:'pub',pat:'pub',crc:'con'};
+A.forEach(a=>a.c=TYP[a.id]);
+const PHN={alpha:'Alpha (hoje)',beta:'Beta (anos 2–4)',v1:'1.0 (anos 5–7)'};
+const PH={mus:'alpha',pat:'alpha',art:'alpha',fun:'alpha',her:'alpha',crc:'alpha',seg:'alpha',col:'beta',esp:'beta',ver:'beta',rst:'beta',cus:'beta',tra:'beta',gal:'beta',lei:'beta',res:'beta',aml:'beta',ban:'v1',wea:'v1',fam:'v1',dea:'v1',fei:'v1',est:'v1'};
+A.forEach((a,i)=>{a.ph=PH[a.id];a.k=String(i+1).padStart(2,'0')});
+const fg=new Set(),ft=new Set();const FA=()=>fg.size||ft.size;const pass=a=>(!fg.size||fg.has(a.g))&&(!ft.size||ft.has(a.c));
+const E=[['art','gal','o','Consigna obras para venda'],['gal','art','d','Repassa a venda'],['gal','col','o','Vende obras'],['col','gal','d','Paga a compra'],['col','dea','o','Revende no mercado secundário'],['dea','col','o','Oferece obras'],['col','lei','o','Leva obras a leilão'],['her','lei','o','Vende o espólio'],['lei','col','d','Repassa o valor da venda'],['gal','fei','d','Paga estande'],['col','seg','d','Paga prêmio'],['seg','col','r','Cobre o risco da coleção'],['mus','seg','d','Paga apólice de acervo e empréstimos'],['seg','res','r','Repassa parte do risco'],['rst','seg','i','Laudos de condição'],['esp','seg','i','Avaliação e autenticidade'],['esp','ban','i','Avaliação para colateral'],['ban','col','d','Crédito com arte como garantia'],['col','ban','r','Dá a obra como garantia'],['ver','ban','i','Due diligence'],['ver','seg','i','Due diligence'],['wea','col','i','Gestão patrimonial da coleção'],['fam','col','i','Estrutura e sucessão da coleção'],['cus','col','o','Guarda a obra'],['col','cus','d','Paga a custódia'],['seg','cus','i','Exige condições de guarda'],['tra','gal','o','Transporta obras'],['tra','mus','o','Transporta empréstimos'],['tra','lei','o','Transporta lotes'],['fun','esp','i','Catálogo raisonné e autenticação'],['fun','art','i','Gere legado e direitos'],['col','mus','o','Empresta ou doa obras'],['col','est','d','Impostos sobre ganho de capital'],['lei','est','d','Impostos e reporte'],['est','art','d','Droit de suite (hoje quase não cobrado)'],['est','her','d','Droit de suite para herdeiros'],['aml','gal','g','Exige KYC/AML'],['aml','lei','g','Exige KYC/AML'],['aml','dea','g','Exige KYC/AML'],['aml','ban','g','Exige KYC/AML'],['pat','mus','g','Tutela bens públicos'],['crc','pat','g','Governança do padrão'],['crc','mus','g','Convida como founding registrants']];
+const ACT=[
+{id:'reg',n:'Inaugurar o registro',d:'Cria o Art ID da obra e abre o dossiê. Pode começar na origem (artista vivo) ou por um registrante institucional.',by:['art','mus','her','fun','col'],t:'Se registrar acervos e obras próprias for gratuito na Fase 1, museus e artistas criam a primeira base de obras com legitimidade institucional.'},
+{id:'dir',n:'Declarar direitos',d:'Formaliza no contrato de direitos quem tem direito a quê: autoria, beneficiários, royalties e sucessão.',by:['art','her','fun'],t:'Artistas e herdeiros declaram direitos porque o contrato torna o droit de suite e a sucessão rastreáveis, coisa que hoje quase nunca acontece.'},
+{id:'pro',n:'Documentar proveniência',d:'Anexa certificados, notas e histórico de posse ao dossiê, com versionamento.',by:['col','gal','lei','dea','mus'],t:'Colecionadores documentam proveniência quando ela vira condição para conseguir seguro e crédito.'},
+{id:'aut',n:'Atestar autenticidade',d:'Emite atestações como sinal qualificado, com autoria e responsabilidade explícitas.',by:['esp','ver','fun'],t:'Especialistas aderem se a atestação for tratada como sinal, com nível de confiança e responsabilidade clara, e não como veredito final.'},
+{id:'con',n:'Registrar condição',d:'Registra laudos de condição e manuseio, com data e validade.',by:['rst','tra','mus'],t:'Laudos de condição registrados reduzem disputas em sinistros, o que alinha restauradores, transportadores e seguradoras.'},
+{id:'cus',n:'Sinalizar custódia',d:'Informa onde a obra está e sob guarda de quem, sem transferir responsabilidade à Registradora.',by:['cus','tra','mus','gal'],t:'Custodiantes e freeports emitem sinais de custódia se isso os integrar a seguradoras e bancos como parceiros preferenciais.'},
+{id:'apo',n:'Registrar apólice',d:'Registra o sinal "obra segurada" e mantém o estado da apólice atualizado.',by:['seg','res'],t:'Seguradoras são o primeiro pagante: se o registro reduzir o custo de vistoria e underwriting, ele vira condição da apólice.'},
+{id:'gar',n:'Registrar garantia',d:'Registra a obra como colateral de uma operação de crédito feita fora da Registradora.',by:['ban'],t:'Crédito com arte como garantia depende de ownership verificável; o registro é o que destrava o colateral para os bancos.'},
+{id:'api',n:'Consultar o registro',d:'Consulta estados, sinais e histórico via API para due diligence e precificação de risco.',by:['seg','res','ban','wea','fam','lei','gal'],t:'A consulta é o produto pago: quem precifica risco paga por obra consultada ou por evento.'},
+{id:'tra',n:'Declarar transação',d:'Declara venda, revenda e preço, sem que a Registradora intermedeie o pagamento.',by:['gal','lei','dea','fei','col'],t:'Galerias e casas de leilão declaram transações se isso baratear o KYC/AML e servir de prova para o droit de suite.'},
+{id:'kyc',n:'Verificar KYC/AML',d:'Vincula identidades verificadas às obras e mantém a trilha de auditoria.',by:['aml','gal','lei','ban','dea'],t:'Reguladores de AML tornam o registro incontornável ao aceitá-lo como trilha de auditoria do mercado de arte.'},
+{id:'dro',n:'Rastrear droit de suite',d:'Usa as transações declaradas para calcular repasses e tributos devidos.',by:['est','art','her'],t:'Tornar o droit de suite executável cria uma aliança entre Estado, artistas e herdeiros a favor do registro.'},
+{id:'pad',n:'Governar o padrão',d:'Define e mantém o padrão do Art ID e as regras de elegibilidade.',by:['crc','pat','mus'],t:'Um consórcio com museus e órgãos de patrimônio dá neutralidade ao padrão e o protege politicamente.'},
+{id:'inv',n:'Gerir inventário',d:'Usa o registro como inventário confiável da coleção, para sucessão e compliance.',by:['wea','fam','col','mus','pat'],t:'Wealth managers e family offices usam o registro como inventário confiável, e isso puxa colecionadores para dentro.'}];
+
+// state
+ACT.forEach((x,i)=>x.k=String.fromCharCode(65+i));
+const KEY='registradora-meiuca-v1';
+let st={teses:null,star:[],dist:'none'};try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+st.dist='none';
+if(!Array.isArray(st.teses))st.teses=ACT.map(a=>({id:'t-'+a.id,ref:a.id,t:a.t,st:'Hipótese'}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byA=Object.fromEntries(A.map(a=>[a.id,a])),byX=Object.fromEntries(ACT.map(a=>[a.id,a]));
+const gc=g=>`var(--g-${g})`;
+let mode='rel',sel=null,hov=null,view=null;
+
+// geometry
+const RC=62,RX=122,RA=362,GAP=1.6;
+const P=(r,a)=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)];
+const ang={},gMid={};
+{const slot=7,toTitle=7,between=(360-(A.length-ORDER.length)*slot-ORDER.length*toTitle)/ORDER.length;
+ let cur=-90-(A.filter(a=>a.g==='reg').length-1)/2*slot;
+ for(const g of ORDER){const l=A.filter(a=>a.g===g);gMid[g]=cur-toTitle;l.forEach(a=>{ang[a.id]=cur;cur+=slot});cur+=-slot+between+toTitle}}
+// actions: ordered by circular mean of their actors, then spread evenly
+const xang={};
+{const m=ACT.map(x=>{let sx=0,sy=0;x.by.forEach(id=>{sx+=Math.cos(ang[id]*Math.PI/180);sy+=Math.sin(ang[id]*Math.PI/180)});return{x,a:Math.atan2(sy,sx)*180/Math.PI}});
+ m.sort((p,q)=>((p.a+450)%360)-((q.a+450)%360));
+ const step=360/m.length;let best=0,bc=1e9;for(let o=0;o<step;o+=1){let c=0;m.forEach((e,i)=>{let d=Math.abs(((o-90+i*step)-e.a+540)%360-180);c+=d});if(c<bc){bc=c;best=o}}
+ m.forEach((e,i)=>xang[e.x.id]=best-90+i*step)}
+const PR={alpha:292,beta:352,v1:412};
+// dotted orbits continuing the spacing of the dots (actors) and squares (actions)
+const ORBD=(()=>{let o='<g class="orb">';const dot=(r,a)=>{const t=a*Math.PI/180;return `<circle cx="${(r*Math.cos(t)).toFixed(2)}" cy="${(r*Math.sin(t)).toFixed(2)}"/>`};
+  const firsts=ORDER.map(g=>ang[A.filter(a=>a.g===g)[0].id]),lasts=ORDER.map(g=>{const l=A.filter(a=>a.g===g);return ang[l[l.length-1].id]});
+  ORDER.forEach((g,i)=>{const aL=lasts[i];let aF=firsts[(i+1)%ORDER.length];while(aF<=aL)aF+=360;const n=Math.max(1,Math.round((aF-aL)/7)),st=(aF-aL)/n;const gt=gMid[ORDER[(i+1)%ORDER.length]];o+=dot(RA,gt);for(let k=1;k<n;k++){const a=aL+k*st;if(Math.abs(((a-gt)%360+540)%360-180)<st/2)continue;o+=dot(RA,a)}});
+  const xs=ACT.map(x=>xang[x.id]).sort((a,b)=>a-b),xstep=360/xs.length,sub=Math.max(2,Math.round(xstep*RX/(7*RA)));
+  xs.forEach(a=>{for(let k=1;k<sub;k++)o+=dot(RX,a+k*xstep/sub)});
+  return o+'</g>'})();
+const ra=id=>st.dist==='fase'?PR[byA[id].ph]:RA;
+const pa=id=>P(ra(id),ang[id]),px=id=>P(RX,xang[id]);
+
+// focus logic
+function related(){const f=sel||hov;if(!f)return null;
+  if(f.k==='e'){const[x,y]=E[f.i];return new Set([x,y])}
+  if(f.k==='l')return new Set([f.a,'x:'+f.x]);
+  if(f.k==='g'){const m=A.filter(a=>a.g===f.id).map(a=>a.id),s=new Set(m);
+    if(mode==='rel')E.forEach(([x,y])=>{if(m.includes(x))s.add(y);if(m.includes(y))s.add(x)});
+    ACT.forEach(x=>{if(x.by.some(id=>m.includes(id)))s.add('x:'+x.id)});return s}
+  const s=new Set([f.id]);
+  if(f.k==='a'){if(mode==='rel')E.forEach(([x,y])=>{if(x===f.id)s.add(y);if(y===f.id)s.add(x)});ACT.forEach(x=>{if(x.by.includes(f.id))s.add('x:'+x.id)})}
+  else{byX[f.id].by.forEach(id=>s.add(id));s.add('x:'+f.id)}return s}
+
+const w=document.getElementById('w');
+function syncEl(a,b){if(a.tagName!==b.tagName)return false;
+  for(const at of [...a.attributes])if(!b.hasAttribute(at.name))a.removeAttribute(at.name);
+  for(const at of [...b.attributes])if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
+  const ak=a.childNodes,bk=b.childNodes;if(ak.length!==bk.length)return false;
+  for(let i=0;i<ak.length;i++){const x=ak[i],y=bk[i];if(x.nodeType!==y.nodeType)return false;if(x.nodeType===3){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue}else if(!syncEl(x,y))return false}return true}
+function morph(target,html){const tmp=document.createElementNS('http://www.w3.org/2000/svg','g');tmp.innerHTML=html;
+  const a=target.children,b=tmp.children;let ok=a.length===b.length&&a.length>0;
+  if(ok)for(let i=0;i<a.length;i++){if(!syncEl(a[i],b[i])){ok=false;break}}
+  if(!ok)target.innerHTML=html}
+function draw(){const R=related(),f=sel||hov;const on=id=>!R||R.has(id);let s='';
+  // radar frame
+  const rArc=(st.dist==='fase'?PR.alpha:RA)-24;
+  
+  for(let i=0;i<ORDER.length;i++){const g=ORDER[i],l=A.filter(a=>a.g===g),a0=ang[l[0].id],a1=ang[l[l.length-1].id],gapA=gMid[g]-(gMid[g]-(i?ang[A.filter(a=>a.g===ORDER[i-1]).slice(-1)[0].id]:ang[A[A.length-1].id]-360))/2;
+    const[sx,sy]=P(RC+12,gapA),[ex,ey]=P(rArc+6,gapA);
+    const b0=a0-5,b1=a1+5,[x0,y0]=P(rArc,b0),[x1,y1]=P(rArc,b1),dimA=(mode==='act'&&!(R&&l.some(a=>R.has(a.id))))?.28:(f&&!((f.k==='a'&&byA[f.id].g===g)||(f.k==='g'&&f.id===g)))||(!f&&FA()&&!l.some(pass))?.25:1;
+    }
+  // orbits
+  s+=ORBD;
+  
+  if(st.dist==='fase'){const la=gMid.reg-16;for(const k of ['alpha','beta','v1']){const[lx,ly]=P(PR[k],la);s+=`<circle r="${PR[k]}" fill="none" stroke="#2e2e2e" stroke-width="1.2" stroke-dasharray="2 6"/><text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="14" font-family="Inter" fill="#8f8f8f" stroke="#0e0e0e" stroke-width="4" paint-order="stroke">${PHN[k].split(' ')[0]}</text>`}}
+  // group labels outside
+  for(const g of ORDER){const a=gMid[g],flip=Math.cos(a*Math.PI/180)<0,dim=(mode==='act'&&!(R&&A.some(a=>a.g===g&&R.has(a.id))))?.28:(f&&!((f.k==='a'&&byA[f.id].g===g)||(f.k==='g'&&f.id===g)))||(!f&&FA()&&!A.some(a=>a.g===g&&pass(a)))?.3:1;
+    s+=`<g class="node" data-g="${g}" tabindex="0" role="button" aria-label="Grupo: ${esc(G[g])}"><text transform="rotate(${a}) translate(${(st.dist==='fase'?PR.v1:RA)+22},0)" dominant-baseline="central" text-anchor="start" class="t-g" font-weight="300" opacity="${dim}" fill="#ffffff">${esc(G[g])}</text></g>`}
+  // lines
+  {E.forEach(([x,y],i)=>{const hot=mode==='rel'&&f&&((f.k==='a'&&(x===f.id||y===f.id))||(f.k==='e'&&f.i===i)||(f.k==='g'&&(byA[x].g===f.id||byA[y].g===f.id)));const hid=mode!=='rel'||(f&&!hot)||(!f&&FA()&&!(pass(byA[x])||pass(byA[y])));
+      const p=pa(x),q=pa(y),mx=(p[0]+q[0])/2*.45,my=(p[1]+q[1])/2*.45,d=`M${p[0]},${p[1]} Q${mx},${my} ${q[0]},${q[1]}`,on1=f&&f.k==='e'&&f.i===i;
+      s+=`<g class="edge${hid?' off':''}" data-e="${i}" tabindex="${hid?-1:0}" role="button" aria-label="Relação: ${esc(byA[x].n)} e ${esc(byA[y].n)}"><path class="hit" d="${d}"/><path class="v" d="${d}" stroke-opacity="${hid?0:hot?.85:.16}" stroke-width="${on1?2.4:hot?1.6:1}"/></g>`})}
+  {const R2=mode==='rel';for(const x of ACT)for(const id of x.by){const on1=f&&f.k==='l'&&f.a===id&&f.x===x.id,sq=f&&f.k==='x'&&f.id===x.id,hot=sq||on1||(!R2&&f&&((f.k==='a'&&f.id===id)||(f.k==='g'&&byA[id].g===f.id)));const hid=R2?!hot:((f&&!hot)||(!f&&FA()&&!pass(byA[id])));
+      const p=pa(id),q=px(x.id),c1=P(ra(id)*.62,ang[id]),c2=P(RX*1.55,xang[x.id]),d=`M${p[0]},${p[1]} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${q[0]},${q[1]}`;
+      s+=`<g class="edge${hid?' off':''}" data-l="${id}|${x.id}" tabindex="${hid?-1:0}" role="button" aria-label="${esc(byA[id].n)}: ${esc(x.n)}"><path class="hit" d="${d}"/><path class="v" d="${d}" stroke-opacity="${hid?0:hot?.85:.14}" stroke-width="${on1?2.4:hot?1.6:1}"/></g>`}}
+  // actions (inner orbit)
+  for(const x of ACT){const a=xang[x.id],[cx,cy]=px(x.id),flip=Math.cos(a*Math.PI/180)<0,o=(on('x:'+x.id)?1:.18)*(!f&&FA()&&!x.by.some(id=>pass(byA[id]))?.25:1),isS=f&&f.k==='x'&&f.id===x.id;
+    const dim=mode==='rel'&&!(R&&R.has('x:'+x.id));
+    s+=`<g class="node" data-x="${x.id}" opacity="${dim?.28:o}" tabindex="0" role="button" aria-label="Ação: ${esc(x.n)}">`+
+      `<line x1="${P(RX+10,a)[0]}" y1="${P(RX+10,a)[1]}" x2="${P(RX+18,a)[0]}" y2="${P(RX+18,a)[1]}" stroke="rgba(255,255,255,.64)"/>`+
+      `<text transform="rotate(${a}) translate(${RX+24},0)" dominant-baseline="central" text-anchor="start" class="t-x" font-weight="300" fill="${isS?'#ffffff':'rgba(255,255,255,.64)'}" stroke="#0e0e0e" stroke-width="5" paint-order="stroke">${esc(x.n)}${starred('x:'+x.id)?'  ★':''}</text>`+
+      `<rect x="${cx-7}" y="${cy-7}" width="14" height="14" rx="2" style="filter:drop-shadow(0 0 ${f&&R&&R.has('x:'+x.id)?8:0}px ${f&&R&&R.has('x:'+x.id)?'#ffffff':'transparent'})" fill="${isS||(f&&R&&R.has('x:'+x.id))?'#ffffff':'#0e0e0e'}" stroke="${isS||(f&&R&&R.has('x:'+x.id))?'#fff':'rgba(255,255,255,.64)'}" stroke-width="1.4"/>`+
+      `<circle cx="${cx}" cy="${cy}" r="18" fill="transparent"/></g>`}
+  // actors (outer orbit)
+  for(const a of A){const t=ang[a.id],[cx,cy]=pa(a.id),flip=Math.cos(t*Math.PI/180)<0,o=(on(a.id)?1:.2)*(pass(a)?1:.15),isS=f&&f.k==='a'&&f.id===a.id,dimA=mode==='act'&&!(R&&R.has(a.id));
+    s+=`<g class="node" data-a="${a.id}" opacity="${dimA?.28*(pass(a)?1:.15):o}" tabindex="0" role="button" aria-label="Ator: ${esc(a.n)}">`+
+      `<text transform="rotate(${t}) translate(${ra(a.id)+22},0)" dominant-baseline="central" text-anchor="start" class="t-a" font-weight="300" fill="${isS?'#ffffff':'rgba(255,255,255,.64)'}">${esc(a.n)}${starred('a:'+a.id)?'  ★':''}</text>`+
+      (()=>{const r=DEG[a.id];return (starred('a:'+a.id)?`<circle cx="${cx}" cy="${cy}" r="${r+7}" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.2"/>`:'')+`<circle class="dot" cx="${cx}" cy="${cy}" r="${r}" style="fill:${gc(a.g)};filter:drop-shadow(0 0 ${f&&R&&R.has(a.id)?8:0}px ${f&&R&&R.has(a.id)?gc(a.g):'transparent'})"/>`})()+
+      `<circle cx="${cx}" cy="${cy}" r="18" fill="transparent"/></g>`}
+  morph(w,s);renderChip();syncK();
+  const _h=mode==='rel'?'<b>Relações.</b> Cada linha é um fluxo de dinheiro, obra, informação, risco ou regulação entre dois atores, hoje, sem a Registradora. Clique num ator para ver os dele.':'<b>Ações.</b> O anel interno mostra o que cada ator faria na Registradora. Clique numa ação para ver quem a faz e a tese por trás dela.';
+}
+const _k=ORDER.map(g=>`<span><i style="background:${gc(g)}"></i>${G[g]}</span>`).join('')+`<span style="margin-top:6px"><svg width="10" height="10" viewBox="-6 -6 12 12" aria-hidden="true"><rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Ação na Registradora</span>`;
+
+const starred=k=>false;
+const DEG={};A.forEach(a=>{const d=E.filter(e=>e[0]===a.id||e[1]===a.id).length+ACT.filter(x=>x.by.includes(a.id)).length;DEG[a.id]=6});
+// zoom (viewBox tween)
+let VB0=[-740,-760,1480,1590];
+function fitVB(){const r=svgEl.getBoundingClientRect();if(!r.width||!r.height)return;const M=120,bar=84,
+  k=Math.max(.28,Math.min(((r.height-bar)/2-M)/(RA+22),(r.width/2-M)/(RA+22)));
+  VB0=[-r.width/2/k,(-r.height/2+bar/6)/k,r.width/k,r.height/k]}
+let vb=VB0.slice(),vAnim=null;
+const svgEl=document.getElementById('map');fitVB();vb=VB0.slice();svgEl.setAttribute('viewBox',vb.join(' '));
+function syncK(){const m=svgEl.getScreenCTM();if(m&&m.a)w.style.setProperty('--k',m.a*vb[2]/VB0[2]);const zl=document.getElementById('zPct');if(zl)zl.textContent=Math.round(VB0[2]/vb[2]*100)+'%'}
+function zoomBy(f){const nw=Math.min(VB0[2]*2.2,Math.max(VB0[2]*.18,vb[2]/f)),r=nw/vb[2],cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;setVB([cx-vb[2]*r/2,cy-vb[3]*r/2,vb[2]*r,vb[3]*r])}
+let vAnimOn=false;new ResizeObserver(()=>{fitVB();if(!vAnimOn&&!userZoomed){vb=(typeof focusTarget==='function'?focusTarget(sel):VB0.slice());svgEl.setAttribute('viewBox',vb.join(' '))}syncK()}).observe(svgEl);
+function setVB(t){cancelAnimationFrame(vAnim);const T=typeof t==='function'?t:()=>t;vAnimOn=true;const f=vb.slice(),t0=performance.now(),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step=n=>{const p=red?1:Math.min(1,(n-t0)/700),e=1-Math.pow(1-p,4),tt=T();vb=f.map((v,i)=>v+(tt[i]-v)*e);svgEl.setAttribute('viewBox',vb.join(' '));syncK();if(p<1)vAnim=requestAnimationFrame(step);else vAnimOn=false};vAnim=requestAnimationFrame(step)}
+{let drag=null,moved=false,noClick=false;
+  const setNow=v=>{cancelAnimationFrame(vAnim);vAnimOn=false;userZoomed=true;vb=v;svgEl.setAttribute('viewBox',vb.join(' '));syncK()};
+  svgEl.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'&&drag)return;drag={x:e.clientX,y:e.clientY,vb:vb.slice(),id:e.pointerId};moved=false});
+  addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!moved){if(Math.hypot(dx,dy)<5)return;moved=true;svgEl.classList.add('panning');try{svgEl.setPointerCapture(drag.id)}catch(_){} }
+    const m=svgEl.getScreenCTM().a;setNow([drag.vb[0]-dx/m,drag.vb[1]-dy/m,drag.vb[2],drag.vb[3]])});
+  const end=e=>{if(!drag||(e&&e.pointerId!==drag.id))return;if(moved){noClick=true;setTimeout(()=>noClick=false,0)}drag=null;moved=false;svgEl.classList.remove('panning')};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  svgEl.addEventListener('click',e=>{if(noClick){e.stopPropagation();e.preventDefault();noClick=false}},true);
+  svgEl.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(e.deltaY*(e.ctrlKey?.01:.0015));
+    const ctm=svgEl.getScreenCTM();if(!ctm)return;const pt=svgEl.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(ctm.inverse());
+    const nw=Math.min(VB0[2]*2.2,Math.max(VB0[2]*.18,vb[2]*f)),r=nw/vb[2];
+    setNow([p.x-(p.x-vb[0])*r,p.y-(p.y-vb[1])*r,vb[2]*r,vb[3]*r])},{passive:false});
+  // touch pinch
+  const tp=new Map();let pinch=null;
+  svgEl.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){const[a,b]=[...tp.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:vb.slice(),c:[(a[0]+b[0])/2,(a[1]+b[1])/2]};drag=null;moved=true;noClick=true}});
+  addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(!pinch||tp.size<2)return;const[a,b]=[...tp.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    const r=Math.min(2.2*VB0[2]/pinch.vb[2],Math.max(.18*VB0[2]/pinch.vb[2],pinch.d/d)),ctm=svgEl.getScreenCTM(),pt=svgEl.createSVGPoint();vb=pinch.vb.slice();svgEl.setAttribute('viewBox',vb.join(' '));
+    pt.x=pinch.c[0];pt.y=pinch.c[1];const p=pt.matrixTransform(svgEl.getScreenCTM().inverse());setNow([p.x-(p.x-vb[0])*r,p.y-(p.y-vb[1])*r,vb[2]*r,vb[3]*r])});
+  const tend=e=>{tp.delete(e.pointerId);if(tp.size<2)pinch=null};addEventListener('pointerup',tend);addEventListener('pointercancel',tend);
+}
+function zt(r,a,k){const[cx,cy]=P(r,a),w=VB0[2]*k,h=VB0[3]*k;return[cx-w/2,cy-h/2,w,h]}
+function focusTarget(p){if(!p)return VB0.slice();
+  if(p.k==='a')return zt(ra(p.id)*.72,ang[p.id],.78);
+  if(p.k==='g')return zt(RA*.62,gMid[p.g||p.id]+((A.filter(a=>a.g===p.id).length)*9.2)/2,.8);
+  if(p.k==='x')return zt(RX*.9,xang[p.id],.85);
+  return VB0.slice()}
+let userZoomed=false;
+function focusOn(p){if(userZoomed)return;setVB(()=>focusTarget(p))}
+// hash
+const toHash=p=>!p?'':p.k==='e'?'e='+p.i:p.k==='l'?'l='+p.a+'|'+p.x:p.k+'='+p.id;
+let popNav=false;
+function setHash(h){if(popNav)return;try{const cur=decodeURIComponent(location.hash.slice(1));if(cur===h)return;const d=h?((history.state&&history.state.d)||0)+1:0;
+  history.pushState({d},'',h?'#'+h:location.pathname+location.search)}catch(e){}updBack()}
+function updBack(){}
+addEventListener('popstate',()=>{popNav=true;try{const h=fromHash();if(h){if(h.k==='l')mode='act';renderBar();open(h)}else close()}finally{popNav=false}updBack()});
+function fromHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return null;const[k,v]=h.split('=');
+  if(k==='a'&&byA[v])return{k,id:v};if(k==='x'&&byX[v])return{k,id:v};if(k==='g'&&G[v])return{k,id:v};if(k==='e'&&E[+v])return{k,i:+v};if(k==='l'){const[a,x]=v.split('|');if(byA[a]&&byX[x])return{k,a,x}}return null}
+// interaction
+const svg=document.getElementById('map');
+const pick=e=>{const g=e.target.closest('.node');if(!g)return null;return g.dataset.a?{k:'a',id:g.dataset.a}:g.dataset.g?{k:'g',id:g.dataset.g}:{k:'x',id:g.dataset.x}};
+svg.addEventListener('pointerover',e=>{const p=pick(e);if(!sel&&JSON.stringify(p)!==JSON.stringify(hov)){hov=p;draw()}});
+svg.addEventListener('pointerleave',()=>{if(hov){hov=null;draw()}});
+const pickE=e=>{const g=e.target.closest('.edge');if(!g)return null;if(g.dataset.e!==undefined)return{k:'e',i:+g.dataset.e};const[a,x]=g.dataset.l.split('|');return{k:'l',a,x}};
+svg.addEventListener('click',e=>{const p=pick(e)||pickE(e);if(p)open(p);else close()});
+svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const p=pick(e)||pickE(e);if(p){e.preventDefault();open(p)}}});
+const bar=document.getElementById('bar');
+document.querySelectorAll('.hwrap').forEach(w=>{w.querySelector('button').addEventListener('click',()=>{const o=w.classList.contains('open');document.querySelectorAll('.hwrap.open').forEach(x=>x.classList.remove('open'));if(!o)w.classList.add('open')})});
+addEventListener('pointerdown',e=>{if(!e.target.closest('.hwrap'))document.querySelectorAll('.hwrap.open').forEach(x=>x.classList.remove('open'))});
+document.getElementById('zIn').onclick=()=>{userZoomed=true;zoomBy(1.25)};document.getElementById('zOut').onclick=()=>{userZoomed=true;zoomBy(1/1.25)};document.getElementById('zPct').onclick=()=>{userZoomed=false;setVB(()=>VB0.slice())};
+function renderBar(){const html=barHTML();if(!bar.firstChild){bar.innerHTML=html;return}
+  const t=document.createElement('div');t.innerHTML=html;
+  const nh=t.querySelectorAll('.head'),oh=bar.querySelectorAll('.head');oh.forEach((h,i)=>{if(h.innerHTML!==nh[i].innerHTML)h.innerHTML=nh[i].innerHTML;h.className=nh[i].className;const v=nh[i].getAttribute('aria-pressed');if(v!==null)h.setAttribute('aria-pressed',v)});
+  const nb=t.querySelectorAll('.opts .fb'),ob=bar.querySelectorAll('.opts .fb');ob.forEach((b,i)=>{const v=nb[i].getAttribute('aria-pressed');if(v!==null)b.setAttribute('aria-pressed',v)})}
+function barHTML(){return `<div class="grp" role="group" aria-label="Visão"><button class="fb head" data-tip="Visão" aria-label="Visão" aria-haspopup="true" aria-pressed="true"><svg viewBox="0 0 24 24">${mode==='rel'?'<circle cx="12" cy="12" r="7"/>':'<rect x="5.5" y="5.5" width="13" height="13" rx="2"/>'}</svg></button><div class="opts"><button class="fb" data-mode="rel" data-keys="R" data-tip="Relações entre atores" aria-label="Relações entre atores" aria-pressed="${mode==='rel'}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg></button><button class="fb" data-mode="act" data-keys="A" data-tip="Ações na Registradora" aria-label="Ações na Registradora" aria-pressed="${mode==='act'}"><svg viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2"/></svg></button></div></div><div class="grp" role="group" aria-label="Grupos"><button class="fb head${fg.size>1?' wide':''}" data-tip="Grupos" aria-label="Grupos" aria-haspopup="true" aria-pressed="${fg.size>0}">${fg.size?ORDER.filter(g=>fg.has(g)).map(g=>`<span class="dot" style="background:${gc(g)}"></span>`).join(''):'<span class="dot" style="background:#5c5c5c"></span>'}</button><div class="opts">`+ORDER.map((g,i)=>`<button class="fb g" data-fg="${g}" data-keys="${i+1}" data-tip="${G[g]}" aria-label="Filtrar: ${G[g]}" aria-pressed="${fg.has(g)}"><span class="dot" style="background:${gc(g)}"></span></button>`).join('')+`</div></div><div class="grp" role="group" aria-label="Tipos de ator"><button class="fb head${ft.size>1?' wide':''}" data-tip="Tipos de ator" aria-label="Tipos de ator" aria-haspopup="true" aria-pressed="${ft.size>0}">${ft.size?Object.keys(TY).filter(t=>ft.has(t)).map(t=>`<svg viewBox="0 0 24 24">${TYI[t]}</svg>`).join(''):'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.8 3.5 6"/></svg>'}</button><div class="opts">`+Object.keys(TY).map(t=>`<button class="fb" data-ft="${t}" data-tip="${TY[t]}" aria-label="Filtrar: ${TY[t]}" aria-pressed="${ft.has(t)}"><svg viewBox="0 0 24 24">${TYI[t]}</svg></button>`).join('')+`</div></div>`}
+bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('head')){const g=b.parentNode,o=g.classList.contains('open');bar.querySelectorAll('.grp.open').forEach(x=>x.classList.remove('open'));if(!o)g.classList.add('open');return}
+  if(b.dataset.mode)mode=b.dataset.mode;
+  else if(b.dataset.fg){const g=b.dataset.fg;fg.has(g)?fg.delete(g):fg.add(g)}
+  else if(b.dataset.ft){const t=b.dataset.ft;ft.has(t)?ft.delete(t):ft.add(t)}
+  else if(b.id==='openTeses'){sel=null;draw();teses();return}
+  else if(b.id==='bSearch'){openSearch();return}
+  else if(b.id==='bDist'){togglePop();return}
+  renderBar();draw()};
+renderBar();
+{const tip=document.getElementById('ftip'),stage=document.querySelector('.stage');const hide=()=>tip.classList.remove('on');
+ const show=b=>{if(b.classList.contains('head')||!b.dataset.tip)return hide();const k=b.dataset.keys;tip.innerHTML=`<span>${esc(b.dataset.tip)}</span>`+(k?`<span class="ks">${k.split(' ').map(x=>`<kbd>${x}</kbd>`).join('')}</span>`:'');tip.classList.toggle('nokeys',!k);
+   const r=b.getBoundingClientRect(),below=r.top<innerHeight/2;tip.style.left=(r.left+r.width/2)+'px';if(below){tip.style.top=(r.bottom+8)+'px';tip.style.bottom='auto'}else{tip.style.bottom=(innerHeight-r.top+8)+'px';tip.style.top='auto'}tip.classList.add('on')};
+ bar.addEventListener('pointerover',e=>{const b=e.target.closest('.fb');if(b&&matchMedia('(hover:hover)').matches)show(b)});
+ bar.addEventListener('pointerleave',hide);bar.addEventListener('click',hide);
+ bar.addEventListener('focusin',e=>{const b=e.target.closest('.fb');if(b)show(b)});bar.addEventListener('focusout',hide);
+ const ht=document.getElementById('htools');ht.addEventListener('pointerover',e=>{const b=e.target.closest('.fb');if(b&&matchMedia('(hover:hover)').matches)show(b)});ht.addEventListener('pointerleave',hide);ht.addEventListener('focusin',e=>{const b=e.target.closest('.fb');if(b)show(b)});ht.addEventListener('focusout',hide);
+ ht.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hide();if(b.id==='openTeses'){sel=null;draw();teses()}if(b.id==='bSearch'){openSearch()}});
+ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea,select'))return;const k=e.key.toLowerCase();
+   const click=sel=>{const b=document.querySelector(sel);if(b){e.preventDefault();b.click()}};
+   if(k==='r')click('[data-mode=rel]');else if(k==='a')click('[data-mode=act]');
+   else if(/^[1-5]$/.test(k))click(`[data-fg="${ORDER[+k-1]}"]`)})}
+const drawer=document.getElementById('drawer'),db=document.getElementById('db'),dTop=document.getElementById('dTop');
+document.getElementById('dClose').onclick=close;
+
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!sw.classList.contains('open')&&pop.hidden)close();if(e.key==='Escape')pop.hidden=true;
+  if(view==='item'&&sel&&!e.target.closest('input,textarea')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const b=df.querySelectorAll('button')[e.key==='ArrowRight'?1:0];if(b)nav({target:b})}});
+function close(){sel=null;hov=null;view=null;drawer.classList.remove('on');setHash('');focusOn(null);draw()}
+const C=(label,attr)=>attr?`<button ${attr}>${esc(label)}</button><i>›</i>`:`<span class="cur">${esc(label)}</span>`;
+function chrome(p,crumbs,star,prev,next){dTop.innerHTML=C('Mapa','data-home="1"')+crumbs;
+  const sb=document.getElementById('dStar');sb.hidden=true;if(false){sb.dataset.k=star;sb.setAttribute('aria-pressed',starred(star))}
+  df.innerHTML=prev?`<button ${prev[1]}>← ${esc(prev[0])}</button><button ${next[1]}>${esc(next[0])} →</button>`:'';
+  setHash(p==='teses'?'teses':p==='home'?'':toHash(p))}
+const df=document.getElementById('df');
+const nb=(list,i)=>[list[(i-1+list.length)%list.length],list[(i+1)%list.length]];
+
+function arrange(){const tags=[...db.querySelectorAll(':scope > .tag')];const h2=db.querySelector(':scope > h2'),p=db.querySelector(':scope > p.desc');
+  if(h2){const top=document.createElement('div');top.className='dtop';db.insertBefore(top,h2);top.appendChild(h2);if(p)top.appendChild(p)}
+  if(tags.length){const w=document.createElement('div');w.className='tags';tags.forEach(t=>w.appendChild(t));const top=db.querySelector(':scope > .dtop');top?top.after(w):db.prepend(w)}}
+function teseHTML(t){const x=byX[t.ref];return `<div class="tese" data-t="${t.id}"><textarea aria-label="Tese" placeholder="Se… então…">${esc(t.t)}</textarea><div class="row"><div class="chips">${['Hipótese','Validada','Descartada'].map(s=>`<button data-st="${s}" aria-pressed="${t.st===s}">${s}</button>`).join('')}</div><button class="x" data-del="${t.id}">Remover</button></div></div>`}
+function open(p){sel=p;hov=null;view='item';draw();drawer.classList.add('on');db.scrollTop=0;focusOn(p);
+  if(p.k==='a'){const i=A.findIndex(a=>a.id===p.id),[pv,nx]=nb(A,i);chrome(p,C(G[byA[p.id].g],`data-g="${byA[p.id].g}"`)+C(byA[p.id].n),'a:'+p.id,[pv.k+' '+pv.n,`data-a="${pv.id}"`],[nx.k+' '+nx.n,`data-a="${nx.id}"`])}
+  else if(p.k==='x'){const i=ACT.findIndex(a=>a.id===p.id),[pv,nx]=nb(ACT,i);chrome(p,C('Ações','data-mode="act"')+C(byX[p.id].n),'x:'+p.id,[pv.k+' '+pv.n,`data-x="${pv.id}"`],[nx.k+' '+nx.n,`data-x="${nx.id}"`])}
+  else if(p.k==='g'){const i=ORDER.indexOf(p.id),[pv,nx]=nb(ORDER,i);chrome(p,C(G[p.id]),null,[G[pv],`data-g="${pv}"`],[G[nx],`data-g="${nx}"`])}
+  else if(p.k==='e'){const[x,y]=E[p.i];chrome(p,C('Relações','data-mode="rel"')+C(byA[x].n+' → '+byA[y].n),null)}
+  else if(p.k==='l'){chrome(p,C(byA[p.a].n,`data-a="${p.a}"`)+C(byX[p.x].n),'x:'+p.x)}
+  if(p.k==='g'){const g=p.id,m=A.filter(a=>a.g===g),ids=m.map(a=>a.id),acts=ACT.map(x=>({x,n:x.by.filter(id=>ids.includes(id)).length})).filter(o=>o.n).sort((a,b)=>b.n-a.n);
+    const cnt={};E.forEach(([x,y])=>{const gx=byA[x].g,gy=byA[y].g;if(gx===g&&gy!==g)cnt[gy]=(cnt[gy]||0)+1;if(gy===g&&gx!==g)cnt[gx]=(cnt[gx]||0)+1});
+    const inner=E.filter(([x,y])=>byA[x].g===g&&byA[y].g===g).length;
+    
+    db.innerHTML=`<h2>${esc(G[g])}</h2><p class="desc">${esc(GD[g])}</p>
+    <h3>Atores</h3><ul class="lc">${m.map(a=>`<li><button data-a="${a.id}"><i style="background:${gc(g)}"></i><span><b>${esc(a.n)}</b><small>${esc(a.d)}</small></span><em></em></button></li>`).join('')}</ul>
+    <h3>Ações</h3><ul class="lc">${acts.map(({x,n})=>`<li><button data-x="${x.id}"><svg width="12" height="12" viewBox="-6 -6 12 12" style="margin-top:5px"><rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="1.6"/></svg><span><b>${esc(x.n)}</b><small>${esc(x.by.filter(id=>ids.includes(id)).map(id=>byA[id].n).join(', '))}</small></span><em>${n} de ${m.length}</em></button></li>`).join('')}</ul>
+    `;return}
+  if(p.k==='e'){const[x,y,t,l]=E[p.i];
+    db.innerHTML=`<h2>${esc(l)}</h2><p class="desc">${esc(ED[p.i]||'')}</p>`;return}
+  if(p.k==='l'){const a=byA[p.a],x=byX[p.x],ts=st.teses.filter(t=>t.ref===x.id);
+    db.innerHTML=`<span class="tag"><i style="background:${gc(a.g)}"></i>${esc(a.n)}</span><h2>${esc(x.n)}</h2><p class="desc">${esc(x.d)}</p>
+    <h3>Ver também</h3><ul class="lc"><li><button data-a="${a.id}"><i style="background:${gc(a.g)}"></i><span><b>${esc(a.n)}</b><small>Tudo o que este ator faz e com quem se relaciona</small></span><em></em></button></li><li><button data-x="${x.id}"><svg width="12" height="12" viewBox="-6 -6 12 12" style="margin-top:5px"><rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="1.6"/></svg><span><b>${esc(x.n)}</b><small>Todos os atores que fazem esta ação</small></span><em></em></button></li></ul>`;return}
+  if(p.k==='a'){const a=byA[p.id],rel=E.filter(e=>e[0]===a.id||e[1]===a.id),acts=ACT.filter(x=>x.by.includes(a.id));
+    
+    db.innerHTML=`<span class="tag"><i style="background:${gc(a.g)}"></i>${G[a.g]}</span><span class="tag"><svg viewBox="0 0 24 24" aria-hidden="true">${TYI[a.c]}</svg>${TY[a.c]}</span><h2>${esc(a.n)}</h2><p class="desc">${esc(a.d)}</p>
+    ${scoreHTML(a.id)}${TX[a.id]?proseHTML(a.id):`<h3>Ações</h3><ul class="lc">${acts.map(x=>`<li><button data-x="${x.id}"><svg width="12" height="12" viewBox="-6 -6 12 12" style="margin-top:5px"><rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="1.6"/></svg><span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><em></em></button></li>`).join('')}</ul>
+    <h3>Relações</h3><ul class="lc">${rel.map(([x,y,t,l])=>{const o=x===a.id?y:x;return`<li><button data-a="${o}"><i style="background:${gc(byA[o].g)}"></i><span><b>${x===a.id?'Para':'De'} ${esc(byA[o].n)}</b><small>${esc(l)}</small></span><em>${T[t]}</em></button></li>`}).join('')}</ul>`}`}
+  else{const x=byX[p.id],ts=st.teses.filter(t=>t.ref===x.id);
+    db.innerHTML=`<h2>${esc(x.n)}</h2><p class="desc">${esc(x.d)}</p>
+    <ul class="lc">${x.by.map(id=>`<li><button data-a="${id}"><i style="background:${gc(byA[id].g)}"></i><span><b>${esc(byA[id].n)}</b><small>${G[byA[id].g]}</small></span><em></em></button></li>`).join('')}</ul>`}}
+function teses(){drawer.classList.add('on');view='teses';db.scrollTop=0;chrome('teses',C('Teses'),null);
+  const stars=st.star.map(k=>{const[t,id]=k.split(':');return{t,o:t==='a'?byA[id]:byX[id]}}).filter(o=>o.o);
+  db.innerHTML=`<h2>Teses</h2><p class="desc">Uma hipótese por ação, tirada do white paper e do deck. Edite, descarte ou acrescente as suas.</p><p><button class="btn sec" id="cp">Copiar em Markdown</button><span class="toast" id="cpm"></span></p>
+  <h3>Pontos de alavancagem (${stars.length})</h3>${stars.length?`<ul class="lc">${stars.map(({t,o})=>`<li><button data-${t}="${o.id}">${t==='a'?`<i style="background:${gc(o.g)}"></i>`:'<svg width="12" height="12" viewBox="-6 -6 12 12" style="margin-top:5px"><rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="1.6"/></svg>'}<span><b>${o.k} ${esc(o.n)}</b><small>${t==='a'?G[o.g]:'Ação na Registradora'}</small></span><em>★</em></button></li>`).join('')}</ul>`:'<p class="desc">Nenhum ainda. Abra um ator ou uma ação e marque a estrela no topo do painel.</p>'}`+
+  ACT.map(x=>{const ts=st.teses.filter(t=>t.ref===x.id);return `<h3>${esc(x.n)}</h3>${ts.map(teseHTML).join('')}<button class="x" data-add="${x.id}">+ Nova tese</button>`}).join('');
+  document.getElementById('cp').onclick=async()=>{const md='# Teses — ações na Registradora\n\n'+ACT.map(x=>`## ${x.n}\nQuem faz: ${x.by.map(id=>byA[id].n).join(', ')}\n\n`+st.teses.filter(t=>t.ref===x.id).map(t=>`- **${t.st}:** ${t.t}`).join('\n')).join('\n\n');
+    const m=document.getElementById('cpm');try{await navigator.clipboard.writeText(md);m.textContent='Copiado.'}catch(e){m.textContent='Não foi possível copiar.'}}}
+const rerender=()=>{const y=db.scrollTop;if(view==='teses')teses();else if(view==='home')home();else if(sel)open(sel);db.scrollTop=y};
+function home(){sel=null;hov=null;view='home';draw();focusOn(null);drawer.classList.add('on');db.scrollTop=0;chrome('home','',null);dTop.innerHTML=C('Início');
+  const stars=st.star.map(k=>{const[t,id]=k.split(':');return t==='a'?{t,o:byA[id]}:{t,o:byX[id]}}).filter(o=>o.o);
+  const val=st.teses.filter(t=>t.st==='Validada').length,hip=st.teses.filter(t=>t.st==='Hipótese').length;
+  const ic=(d)=>`<svg viewBox="0 0 24 24">${d}</svg>`;
+  db.innerHTML=`<div class="home"><h2>Onde a Registradora entra?</h2><p class="lead">Um mapa de quem se relaciona com quem no mercado de arte, e do que cada um faria no registro. Serve para achar os pontos de alavancagem e escrever teses sobre eles.</p>
+  <h3>Como ler</h3><ul class="steps">
+  <li>${ic('<circle cx="12" cy="12" r="5"/>')}<div><b>Anel externo: ${A.length} atores</b>Coloridos por grupo e numerados. Na visão Relações, as linhas mostram o que circula entre eles hoje.</div></li>
+  <li>${ic('<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>')}<div><b>Anel interno: ${ACT.length} ações</b>O que cada ator faria na Registradora, de A a ${ACT[ACT.length-1].k}. Na visão Ações, as linhas ligam cada ator às suas ações.</div></li>
+  <li>${ic('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>')}<div><b>Pontos de alavancagem</b>Marque com a estrela os atores e ações que parecem decisivos. Eles aparecem aqui.</div></li>
+  <li>${ic('<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10" stroke-dasharray="2 3"/>')}<div><b>Distância do centro</b>Na barra de baixo, escolha se a distância mostra a fase de adoção prevista (Alpha, Beta, 1.0).</div></li></ul>
+  <h3>Pontos de alavancagem (${stars.length})</h3>${stars.length?`<ul class="lc">${stars.map(({t,o})=>`<li><button data-${t}="${o.id}">${t==='a'?`<i style="background:${gc(o.g)}"></i>`:'<svg width="12" height="12" viewBox="-6 -6 12 12" style="margin-top:5px"><rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="1.6"/></svg>'}<span><b>${o.k} ${esc(o.n)}</b><small>${t==='a'?G[o.g]:'Ação na Registradora'}</small></span><em>★</em></button></li>`).join('')}</ul>`:'<p class="desc">Nenhum ainda. Abra um ator ou uma ação e use a estrela no topo do painel.</p>'}
+  <h3>Teses</h3><p class="desc">${st.teses.length} teses: ${val} validadas, ${hip} em hipótese.</p><button class="btn sec" id="goTeses">Ver todas as teses</button></div>`;
+  document.getElementById('goTeses').onclick=teses}
+{const __open=open;open=function(p){__open(p);arrange()}}
+// star, link, crumbs
+document.getElementById('dStar').onclick=e=>{const b=e.currentTarget,k=b.dataset.k;st.star=starred(k)?st.star.filter(x=>x!==k):[...st.star,k];save();b.setAttribute('aria-pressed',starred(k));draw()};
+document.getElementById('dLink').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(location.href);b.title='Link copiado'}catch(err){b.title='Não foi possível copiar'}b.setAttribute('aria-label',b.title);setTimeout(()=>{b.title='Copiar link';b.setAttribute('aria-label','Copiar link')},1600)};
+const nav=e=>{const b=e.target.closest('button');if(!b)return false;
+  if(b.dataset.home){close();return true}
+  if(b.dataset.mode){mode=b.dataset.mode;renderBar();close();return true}
+  if(b.dataset.a){open({k:'a',id:b.dataset.a});return true}
+  if(b.dataset.x){open({k:'x',id:b.dataset.x});return true}
+  if(b.dataset.g){open({k:'g',id:b.dataset.g});return true}
+  return false};
+dTop.addEventListener('click',nav);df.addEventListener('click',nav);
+// filter chip
+const fchip=document.getElementById('fchip');
+function renderHud(){const f=sel||hov,hl=document.getElementById('hudL'),hr=document.getElementById('hudR');
+  const vis=A.filter(pass),nE=E.filter(([x,y])=>pass(byA[x])||pass(byA[y])).length,nL=ACT.reduce((t,x)=>t+x.by.filter(id=>pass(byA[id])).length,0);
+  hl.innerHTML=mode==='rel'?`<div class="t"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Relações</div><div class="m"><b>${nE}</b> fluxos · <b>${vis.length}</b> atores</div>`:`<div class="t"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Ações</div><div class="m"><b>${ACT.length}</b> ações · <b>${nL}</b> vínculos</div>`;
+  const val=st.teses.filter(t=>t.st==='Validada').length;
+  let fx='';if(f){if(f.k==='a')fx=`<div class="t"><span style="width:8px;height:8px;border-radius:50%;background:${gc(byA[f.id].g)}"></span>${esc(byA[f.id].n)}</div><div class="m">ator <b>${byA[f.id].k}</b> · ${esc(G[byA[f.id].g])}</div>`;else if(f.k==='x')fx=`<div class="t">${esc(byX[f.id].n)}</div><div class="m">ação <b>${byX[f.id].k}</b> · ${byX[f.id].by.length} atores</div>`;else if(f.k==='g')fx=`<div class="t"><span style="width:8px;height:8px;border-radius:50%;background:${gc(f.id)}"></span>${esc(G[f.id])}</div><div class="m">grupo · ${A.filter(a=>a.g===f.id).length} atores</div>`;else if(f.k==='e')fx=`<div class="t">${esc(E[f.i][3])}</div><div class="m">${esc(T[E[f.i][2]].toLowerCase())}</div>`;else if(f.k==='l')fx=`<div class="t">${esc(byX[f.x].n)}</div><div class="m">${esc(byA[f.a].n)}</div>`}
+  hr.innerHTML=fx||`<div class="t">Pontos de alavancagem</div><div class="m"><b>${st.star.length}</b> marcados · <b>${st.teses.length}</b> teses · <b>${val}</b> validadas</div>`}
+function renderChip(){fchip.hidden=true;fchip.innerHTML=''}
+// distance popover
+const pop=document.getElementById('pop');
+function togglePop(){if(!pop.hidden){pop.hidden=true;return}
+  pop.innerHTML=`<h4>Distância do centro</h4><label><input type="radio" name="dist" value="none" ${st.dist==='none'?'checked':''}><span>Nenhuma<small>Todos os atores no mesmo anel.</small></span></label><label><input type="radio" name="dist" value="fase" ${st.dist==='fase'?'checked':''}><span>Fase de adoção<small>Mais perto do centro, quem entra antes: Alpha, Beta, 1.0.</small></span></label>`;pop.hidden=false}
+pop.addEventListener('change',e=>{st.dist=e.target.value;save();renderBar();draw();if(sel)focusOn(sel)});
+// search
+const sw=document.getElementById('search'),q=document.getElementById('q'),qr=document.getElementById('qr');
+const IDX=[...A.map(a=>({t:'a',id:a.id,n:a.n,s:G[a.g]})),...ACT.map(x=>({t:'x',id:x.id,n:x.n,s:'Ação'})),...ORDER.map(g=>({t:'g',id:g,n:G[g],s:'Grupo'}))];
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function runSearch(){const v=norm(q.value);const r=IDX.filter(o=>!v||norm(o.n+' '+o.s).includes(v)).slice(0,12);
+  qr.innerHTML=r.map((o,i)=>`<li><button class="${i?'':'on'}" data-${o.t}="${o.id}">${o.t==='a'?`<i style="width:8px;height:8px;border-radius:50%;background:${gc(byA[o.id].g)}"></i>`:o.t==='g'?`<i style="width:8px;height:8px;border-radius:50%;background:${gc(o.id)}"></i>`:'<svg width="10" height="10" viewBox="-6 -6 12 12"><rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="1.6"/></svg>'}${esc(o.n)}</button></li>`).join('')||'<li style="padding:10px 8px;color:#8f8f8f;font-size:14px">Nada encontrado.</li>'}
+function openSearch(){if(!sw.classList.contains('open')){sw.classList.add('open');q.tabIndex=0;q.value=''}runSearch();qr.hidden=false;q.focus()}
+sw.addEventListener('pointerenter',e=>{if(e.pointerType==='touch'||sw.classList.contains('open'))return;sw.classList.add('open');q.tabIndex=0;q.value='';qr.hidden=true;q.focus({preventScroll:true})});
+sw.addEventListener('pointerleave',()=>{if(!q.value&&qr.hidden)closeSearch()});
+const itemOf=b=>b.dataset.a?{k:'a',id:b.dataset.a}:b.dataset.x?{k:'x',id:b.dataset.x}:b.dataset.g?{k:'g',id:b.dataset.g}:null;
+let sPrev=false;const preview=b=>{if(sel)return;const p=b?itemOf(b):null;if(JSON.stringify(p)!==JSON.stringify(hov)){hov=p;sPrev=!!p;draw()}};
+const setOn=b=>{qr.querySelectorAll('button.on').forEach(x=>x.classList.remove('on'));if(b){b.classList.add('on');b.scrollIntoView({block:'nearest'})}preview(b)};
+qr.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b)setOn(b)});
+const closeSearch=()=>{sw.classList.remove('open');q.tabIndex=-1;qr.hidden=true;q.blur();if(sPrev){sPrev=false;hov=null;draw()}};
+q.addEventListener('input',()=>{runSearch();qr.hidden=false;if(q.value)setOn(qr.querySelector('button'));else preview(null)});
+q.addEventListener('click',()=>{runSearch();qr.hidden=false});
+q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();qr.hidden=false;const bs=[...qr.querySelectorAll('button')];if(!bs.length)return;let i=bs.findIndex(b=>b.classList.contains('on'));i=e.key==='ArrowDown'?(i+1)%bs.length:(i-1+bs.length)%bs.length;setOn(bs[i]);return}
+  if(e.key==='Enter'){const b=qr.querySelector('button.on')||qr.querySelector('button');if(b){closeSearch();nav({target:b})}}if(e.key==='Escape')closeSearch()});
+qr.addEventListener('click',e=>{if(nav(e))closeSearch()});
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}});
+addEventListener('pointerdown',e=>{if(sw.classList.contains('open')&&!sw.contains(e.target))closeSearch();if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('#bDist'))pop.hidden=true});
+// resizable drawer
+{const grip=document.getElementById('grip');let d=null;const setW=w=>{w=Math.max(360,Math.min(760,w));document.documentElement.style.setProperty('--dw',w+'px');st.dw=w;save()};if(st.dw)setW(st.dw);
+ grip.addEventListener('pointerdown',e=>{d={x:e.clientX,w:drawer.getBoundingClientRect().width};grip.setPointerCapture(e.pointerId);drawer.style.transition='none'});
+ grip.addEventListener('pointermove',e=>{if(d)setW(d.w+(d.x-e.clientX))});
+ grip.addEventListener('pointerup',()=>{d=null;drawer.style.transition=''});
+ grip.addEventListener('keydown',e=>{const w=drawer.getBoundingClientRect().width;if(e.key==='ArrowLeft')setW(w+24);if(e.key==='ArrowRight')setW(w-24)})}
+db.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a){open({k:'a',id:b.dataset.a});return}
+  if(b.dataset.e!==undefined){open({k:'e',i:+b.dataset.e});return}
+  if(b.dataset.g){open({k:'g',id:b.dataset.g});return}
+  if(b.dataset.x){open({k:'x',id:b.dataset.x});return}
+  if(b.dataset.st){const t=st.teses.find(t=>t.id===b.closest('.tese').dataset.t);t.st=b.dataset.st;save();b.parentNode.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b));return}
+  if(b.dataset.del){st.teses=st.teses.filter(t=>t.id!==b.dataset.del);save();rerender();return}
+  if(b.dataset.add){const id='t'+Date.now();st.teses.push({id,ref:b.dataset.add,t:'',st:'Hipótese'});save();rerender();const ta=db.querySelector(`[data-t="${id}"] textarea`);if(ta)ta.focus()}});
+db.addEventListener('input',e=>{const c=e.target.closest('.tese');if(!c)return;const t=st.teses.find(t=>t.id===c.dataset.t);if(t){t.t=e.target.value;save()}});
+draw();
+{const h=fromHash();if(h){if(h.k==='l')mode='act';renderBar();open(h)}}
+}
+</script>
+</body>
+</html>
